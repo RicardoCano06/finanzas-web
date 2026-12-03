@@ -1,0 +1,25 @@
+# dependencias
+node_modules
+
+# build
+dist
+.vite
+*.tsbuildinfo
+
+# secretos / entorno (nunca versionar; .env.example sí se versiona)
+.env
+.env.*
+!.env.example
+
+# caches locales
+.npm
+.cache
+coverage
+.playwright-mcp
+
+# entregables temporales
+deliverables
+
+# supabase local
+supabase/.temp
+supabase/.branches

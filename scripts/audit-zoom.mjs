@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
+const page = await browser.newPage();
+const consoleErrors = [];
+page.on('console', (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+page.on('pageerror', (err) => consoleErrors.push(String(err)));
+await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 1 });
+await page.goto('http://localhost:4173', { waitUntil: 'networkidle2', timeout: 30000 });
+await new Promise((r) => setTimeout(r, 600));
+await page.evaluate(() => { document.documentElement.style.zoom = '2'; });
+await new Promise((r) => setTimeout(r, 300));
+const m = await page.evaluate(() => ({ innerWidth: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1 }));
+await page.screenshot({ path: 'C:\\Users\\ricar\\AppData\\Local\\Temp\\opencode\\audit\\360x800-zoom200.png', fullPage: true });
+console.log(JSON.stringify({ zoom200: m, consoleErrors }, null, 2));
+await browser.close();
