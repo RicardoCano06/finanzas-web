@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker + Static Assets (SPA). _headers sigue en public/_headers.
+  "name": "finanzas-web",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
