@@ -24,3 +24,19 @@ Lenguaje canónico del proyecto. Sin detalles de implementación.
 - **Ahorro mensual:** importe por defecto apartado cada mes (₲ 800.000).
 - **Modo privacidad:** enmascarar todos los importes.
 - **Bloqueo por PIN:** candado local opcional de 4 dígitos (no sustituye la autenticación).
+
+## Analítica de períodos
+
+- **Período analítico:** rango de meses sobre el que se calcula el análisis. Valores canónicos: **Este mes**, **Mes anterior**, **Últimos 3 meses**, **Últimos 6 meses**.
+- **Curva de gasto acumulado:** gasto real del mes sumado día a día, comparado contra el **ritmo ideal** (presupuesto de gastos repartido linealmente entre los días del mes).
+- **Proyección de cierre:** gasto estimado al último día del mes. En un mes en curso usa el ritmo promedio diario; en un mes pasado usa el cierre real; en un mes futuro es 0.
+- **Presupuesto de gastos del mes:** ingresos + sobrante acumulado − ahorro del mes. Es la base del ritmo ideal, distinta del **presupuesto disponible** (que ya descuenta los gastos).
+- **Tendencia multi-mes:** serie cronológica de ingresos, gastos, ahorro y sobrante neto por mes.
+- **Desglose por categoría:** gasto agrupado por categoría con porcentaje del total y **delta** frente al período anterior (vacío si no había gasto previo).
+- **Distribución semanal:** gasto agrupado de **Lun** a **Dom** con total, cantidad, promedio y porcentaje.
+- **Distribución por billetera:** gasto realizado desde cada billetera operativa (**Banco / QR**, **Efectivo**). La Alcancía no es billetera operativa de gasto.
+- **Ranking de #tags:** suma y cantidad de gastos por etiqueta, de mayor a menor.
+- **Nota repetida:** nota normalizada (sin mayúsculas, acentos ni espacios extra) que aparece más de una vez entre los **gastos hormiga**, con cantidad y subtotal.
+- **Estructura fijo / variable:** gasto fijo = vinculado a un **gasto fijo mensual** o a una categoría de servicios/fijos; el resto es variable.
+- **Ticket promedio:** gasto total del período dividido por la cantidad de gastos.
+- **Día más costoso:** fecha con mayor gasto sumado del período.
