@@ -35,6 +35,9 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
+        // el SW nuevo toma el control al instante; main.tsx recarga una vez
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}']
       }
     })

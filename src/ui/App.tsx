@@ -6,6 +6,7 @@ import {
 import type { FinanceSnapshot, Uuid } from '../domain/types.ts';
 import { FinanceProvider, type FinanceContextValue } from './FinanceContext.tsx';
 import { LoginView } from './LoginView.tsx';
+import { isShortcutBlocked } from './shortcuts.ts';
 import { LockScreen } from './LockScreen.tsx';
 import { DashboardView } from './DashboardView.tsx';
 import { AnalyticsView } from './AnalyticsView.tsx';
@@ -103,11 +104,17 @@ export function App({ repository, auth, pin }: { repository: FinanceRepositoryPo
   }, [view, month]);
 
   // ---- atajos de teclado (n, /, p, Alt+←/→) ----
+  // No se adjunta en Login ni en LockScreen, y se ignora mientras se escribe,
+  // se compone texto (IME) o hay un <dialog> abierto.
   useEffect(() => {
+    if (!userId || locked) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (!userId || locked || event.metaKey || event.ctrlKey) return;
-      const target = event.target instanceof HTMLElement ? event.target : null;
-      if (target && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (isShortcutBlocked(event)) return;
+      if (event.altKey) {
+        if (event.key === 'ArrowLeft') { event.preventDefault(); setMonth((m) => addMonths(m, -1)); }
+        else if (event.key === 'ArrowRight') { event.preventDefault(); setMonth((m) => addMonths(m, 1)); }
+        return;
+      }
       if (event.key === 'n' || event.key === 'N') { event.preventDefault(); setModalOpen(true); return; }
       if (event.key === '/') {
         event.preventDefault();
@@ -116,8 +123,6 @@ export function App({ repository, auth, pin }: { repository: FinanceRepositoryPo
         return;
       }
       if (event.key === 'p' || event.key === 'P') { event.preventDefault(); togglePrivacy(); return; }
-      if (event.altKey && event.key === 'ArrowLeft') { event.preventDefault(); setMonth((m) => addMonths(m, -1)); return; }
-      if (event.altKey && event.key === 'ArrowRight') { event.preventDefault(); setMonth((m) => addMonths(m, 1)); return; }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

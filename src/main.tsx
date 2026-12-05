@@ -2,6 +2,34 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './main.css';
 
+// PWA autoUpdate: si un SW nuevo toma el control, recargar una sola vez
+// para servir el bundle nuevo. En la primera visita no recarga.
+function setupPwaUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  let reloadPending = false;
+  const reloadNow = () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    if (document.querySelector('dialog[open]')) {
+      // no cortar un formulario abierto: recargar al cerrarlo
+      reloadPending = true;
+      return;
+    }
+    reloadNow();
+  });
+  document.addEventListener('close', () => {
+    if (reloadPending) reloadNow();
+  }, true);
+}
+
+setupPwaUpdates();
+
 async function bootstrap() {
   const container = document.getElementById('root');
   if (!container) throw new Error('No se encontró #root');
@@ -53,3 +81,4 @@ async function bootstrap() {
 }
 
 void bootstrap();
+
