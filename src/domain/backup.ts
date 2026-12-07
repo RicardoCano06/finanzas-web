@@ -1,5 +1,6 @@
 /** Respaldo JSON validado (schemaVersion 1) + CSV RFC 4180. */
 import { BackupSchema, BACKUP_SCHEMA_VERSION, type Backup } from './schemas.ts';
+import { escapeCsvCell } from './sanitize.ts';
 import type { FinanceSnapshot, Transaction } from './types.ts';
 
 export { BACKUP_SCHEMA_VERSION };
@@ -45,13 +46,6 @@ export const CSV_TRANSACTION_COLUMNS = [
   'created_at', 'updated_at',
 ] as const;
 
-function csvCell(value: string | number | boolean | null | undefined): string {
-  const s = value === null || value === undefined ? '' : String(value);
-  // RFC 4180: entrecomillar si contiene comilla, coma, CR o LF; comillas dobles.
-  if (/["\r\n,]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
-
 export function exportTransactionsCsv(transactions: Transaction[]): string {
   const lines: string[] = [CSV_TRANSACTION_COLUMNS.join(',')];
   for (const tx of transactions) {
@@ -59,7 +53,7 @@ export function exportTransactionsCsv(transactions: Transaction[]): string {
       tx.id, tx.type, tx.amount, tx.occurred_on, tx.account_id, tx.destination_account_id, tx.category_id,
       tx.savings_goal_id, tx.recurring_expense_id, tx.receivable_id, tx.note, tx.tags.join(';'), tx.is_monthly_salary,
       tx.created_at, tx.updated_at,
-    ].map(csvCell).join(','));
+    ].map(escapeCsvCell).join(','));
   }
   return lines.join('\r\n') + '\r\n'; // CRLF por RFC 4180
 }

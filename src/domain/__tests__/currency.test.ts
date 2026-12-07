@@ -40,9 +40,12 @@ describe('evaluatePygExpression', () => {
     expect(evaluatePygExpression('-5 + 10')).toBe(5); // se redondea a entero positivo
     expect(evaluatePygExpression('3 * -2')).toBe(0); // negativo -> clamp a 0
   });
-  it('números con puntos de miles', () => {
+  it('números con puntos de miles y sufijos locales', () => {
     expect(evaluatePygExpression('1.500.000')).toBe(1500000);
     expect(evaluatePygExpression('28.000')).toBe(28000);
+    expect(evaluatePygExpression('28mil')).toBe(28000);
+    expect(evaluatePygExpression('28k')).toBe(28000);
+    expect(evaluatePygExpression('1.5m')).toBe(1500000);
   });
   it('redondea a entero positivo', () => {
     expect(evaluatePygExpression('7 / 2')).toBe(4); // 3.5 -> 4

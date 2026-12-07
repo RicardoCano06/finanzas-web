@@ -1,47 +1,74 @@
 import type { FixedVsVariable, WalletSpendStat } from '../../../domain/analytics.ts';
-import { formatPyg } from '../../../domain/currency.ts';
-import { CHART, percentOf } from './chartUtils.ts';
+import { formatGuarani, formatPercent } from '../../../domain/formatters.ts';
 
-const W = 480;
-const H = 214;
-const PAD = 4;
-const IW = W - PAD * 2;
+function walletColor(kind: WalletSpendStat['kind'], index: number): string {
+  if (kind === 'cash') return 'var(--chart-4)';
+  if (kind === 'bank_qr') return index % 2 === 0 ? 'var(--ink-primary)' : 'var(--chart-5)';
+  return 'var(--chart-6)';
+}
 
-/** Comparativa de gasto por billetera y barra apilada Fijos vs. Variables. */
+function pctWidth(value: number): string {
+  return Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0)).toFixed(1) + '%';
+}
+
+/**
+ * Gasto por billetera y estructura fijos/variables en HTML/CSS.
+ * Sin coordenadas SVG: la tarjeta crece con 1..N billeteras y nunca recorta texto.
+ */
 export function WalletAndFixedBreakdown({ wallets, fixedVsVariable, privacy }: {
   wallets: WalletSpendStat[];
   fixedVsVariable: FixedVsVariable;
   privacy: boolean;
 }) {
-  const fixedWidth = (percentOf(fixedVsVariable.fixedAmount, fixedVsVariable.fixedAmount + fixedVsVariable.variableAmount) / 100) * IW;
-
   return (
-    <svg viewBox={'0 0 ' + W + ' ' + H} className="h-auto w-full" role="img" aria-label="Gasto por billetera y estructura fijos versus variables">
-      <text x={PAD} y={12} fontSize={10} fill={CHART.axis} letterSpacing="0.08em">GASTO POR BILLETERA</text>
-      {wallets.length === 0 ? <text x={PAD} y={34} fontSize={11} fill={CHART.axis}>Sin billeteras operativas.</text> : null}
-      {wallets.map((wallet, index) => {
-        const rowY = 26 + index * 46;
-        return (
-          <g key={wallet.accountId}>
-            <text x={PAD} y={rowY + 10} fontSize={11} fill={CHART.muted}>{wallet.name}</text>
-            <text x={W - PAD} y={rowY + 10} textAnchor="end" fontSize={11} fill={CHART.ink} className="tabular">{formatPyg(wallet.amount, privacy)}</text>
-            <rect x={PAD} y={rowY + 18} width={IW} height={9} rx={4.5} fill={CHART.grid} />
-            <rect x={PAD} y={rowY + 18} width={Math.max(0, (wallet.percentage / 100) * IW)} height={9} rx={4.5} fill={wallet.kind === 'cash' ? CHART.expense : CHART.accent} />
-            <text x={PAD} y={rowY + 40} fontSize={9} fill={CHART.axis} className="tabular">{wallet.count} operaciones · {wallet.percentage.toFixed(1)}%</text>
-          </g>
-        );
-      })}
+    <section aria-label="Billeteras y estructura del gasto" className="flex h-auto w-full min-w-0 flex-col gap-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <div className="flex flex-col gap-3">
+        <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">Gasto por billetera</h2>
+        {wallets.length === 0 ? (
+          <p className="text-sm text-[var(--ink-secondary)]">Sin billeteras operativas en este período.</p>
+        ) : (
+          <ul className="flex w-full min-w-0 flex-col gap-4">
+            {wallets.map((wallet, index) => (
+              <li key={wallet.accountId} className="flex min-w-0 flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate text-sm font-medium text-[var(--ink-primary)]" title={wallet.name}>{wallet.name}</span>
+                  <span className="num shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[var(--ink-primary)]">{formatGuarani(wallet.amount, { privacy })}</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                  <div className="h-full rounded-full transition-[width]" style={{ width: pctWidth(wallet.percentage), backgroundColor: walletColor(wallet.kind, index) }} />
+                </div>
+                <p className="num text-xs tabular-nums text-[var(--ink-secondary)]">
+                  {wallet.count} {wallet.count === 1 ? 'operación' : 'operaciones'} · {formatPercent(wallet.percentage)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-      <text x={PAD} y={150} fontSize={10} fill={CHART.axis} letterSpacing="0.08em">ESTRUCTURA DEL GASTO</text>
-      <rect x={PAD} y={160} width={IW} height={20} rx={5} fill={CHART.grid} />
-      {fixedWidth > 0 ? <rect x={PAD} y={160} width={fixedWidth} height={20} rx={5} fill={CHART.accent} /> : null}
-      {fixedWidth < IW ? <rect x={PAD + fixedWidth} y={160} width={IW - fixedWidth} height={20} rx={5} fill={CHART.expense} /> : null}
-      <g>
-        <circle cx={PAD + 5} cy={196} r={4} fill={CHART.accent} />
-        <text x={PAD + 14} y={200} fontSize={10} fill={CHART.muted}>Fijos {fixedVsVariable.fixedPercentage.toFixed(0)}% · <tspan className="tabular">{formatPyg(fixedVsVariable.fixedAmount, privacy)}</tspan></text>
-        <circle cx={PAD + 232} cy={196} r={4} fill={CHART.expense} />
-        <text x={PAD + 241} y={200} fontSize={10} fill={CHART.muted}>Variables {fixedVsVariable.variablePercentage.toFixed(0)}% · <tspan className="tabular">{formatPyg(fixedVsVariable.variableAmount, privacy)}</tspan></text>
-      </g>
-    </svg>
+      <div className="flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-4">
+        <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">Estructura del gasto</h2>
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          {fixedVsVariable.fixedPercentage > 0 ? (
+            <span className="h-full bg-[var(--ink-primary)]" style={{ width: pctWidth(fixedVsVariable.fixedPercentage) }} aria-hidden="true" />
+          ) : null}
+          {fixedVsVariable.variablePercentage > 0 ? (
+            <span className="h-full bg-[var(--chart-4)]" style={{ width: pctWidth(fixedVsVariable.variablePercentage) }} aria-hidden="true" />
+          ) : null}
+        </div>
+        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+          <p className="flex min-w-0 items-center gap-2 text-xs text-[var(--ink-secondary)] sm:text-sm">
+            <span className="size-2.5 shrink-0 rounded-full bg-[var(--ink-primary)]" aria-hidden="true" />
+            <span className="min-w-0 truncate">Fijos <span className="text-[var(--ink-primary)]">{formatPercent(fixedVsVariable.fixedPercentage, { decimals: 0 })}</span> ·</span>
+            <span className="num shrink-0 tabular-nums text-[var(--ink-primary)]">{formatGuarani(fixedVsVariable.fixedAmount, { privacy })}</span>
+          </p>
+          <p className="flex min-w-0 items-center gap-2 text-xs text-[var(--ink-secondary)] sm:text-sm">
+            <span className="size-2.5 shrink-0 rounded-full bg-[var(--chart-4)]" aria-hidden="true" />
+            <span className="min-w-0 truncate">Variables <span className="text-[var(--ink-primary)]">{formatPercent(fixedVsVariable.variablePercentage, { decimals: 0 })}</span> ·</span>
+            <span className="num shrink-0 tabular-nums text-[var(--ink-primary)]">{formatGuarani(fixedVsVariable.variableAmount, { privacy })}</span>
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

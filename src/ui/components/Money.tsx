@@ -1,9 +1,9 @@
-import { formatPyg } from '../../domain/currency.ts';
+import { formatGuarani } from '../../domain/formatters.ts';
 import { cn } from '../cn.ts';
 
 /** Importe en ₲ con cifras tabulares (nunca monoespaciado). */
 export function Money({ amount, masked = false, className, signed = false }: { amount: number; masked?: boolean; className?: string; signed?: boolean }) {
-  const text = formatPyg(amount, masked);
-  const tone = !masked && signed ? (amount > 0 ? 'text-[var(--emerald)]' : amount < 0 ? 'text-[var(--coral)]' : 'text-[var(--ink-muted)]') : undefined;
-  return <span className={cn('num tabular whitespace-nowrap', tone, className)}>{!masked && signed && amount > 0 ? '+' : ''}{text}</span>;
+  const text = formatGuarani(amount, { privacy: masked, signed });
+  const tone = !masked && signed ? (amount > 0 ? 'text-[var(--semantic-positive)]' : amount < 0 ? 'text-[var(--semantic-negative)]' : 'text-[var(--ink-secondary)]') : undefined;
+  return <span className={cn('num shrink-0 tabular whitespace-nowrap', tone, className)}>{text}</span>;
 }

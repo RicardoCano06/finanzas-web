@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo --outDir demo-dist",
+    "preview:demo": "vite preview --outDir demo-dist --host 0.0.0.0 --port 4173 --strictPort",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run"

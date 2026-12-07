@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MonthlyTrendPoint } from '../../../domain/analytics.ts';
-import { formatPyg } from '../../../domain/currency.ts';
+import { formatGuarani, formatMonthYearPY } from '../../../domain/formatters.ts';
 import { ChartTooltip } from './ChartTooltip.tsx';
 import { CHART, SERIES_COLORS, formatAxis, niceMax, percentOf } from './chartUtils.ts';
 
@@ -8,12 +8,12 @@ type SeriesKey = 'income' | 'expense' | 'savings';
 const KEYS: SeriesKey[] = ['income', 'expense', 'savings'];
 const LABELS: Record<SeriesKey, string> = { income: 'Ingresos', expense: 'Gastos', savings: 'Ahorro' };
 
-const W = 720;
-const H = 280;
-const PL = 48;
-const PR = 12;
-const PT = 20;
-const PB = 36;
+const W = 360;
+const H = 240;
+const PL = 52;
+const PR = 8;
+const PT = 18;
+const PB = 38;
 const IW = W - PL - PR;
 const IH = H - PT - PB;
 
@@ -52,9 +52,9 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
             type="button"
             onClick={() => toggle(key)}
             aria-pressed={!hidden[key]}
-            className="touch inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] aria-pressed:bg-[var(--surface-2)]"
+            className="touch inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-xs text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] aria-pressed:bg-[var(--bg-elevated)]"
           >
-            <span className="size-2 rounded-full" style={{ backgroundColor: hidden[key] ? '#334155' : SERIES_COLORS[key] }} aria-hidden="true" />
+            <span className="size-2 rounded-full" style={{ backgroundColor: hidden[key] ? 'var(--border-strong)' : SERIES_COLORS[key] }} aria-hidden="true" />
             <span className={hidden[key] ? 'line-through opacity-60' : ''}>{LABELS[key]}</span>
           </button>
         ))}
@@ -63,22 +63,15 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
       <div className="relative">
         <svg
           viewBox={'0 0 ' + W + ' ' + H}
-          className="h-auto w-full"
-          role="img"
-          tabIndex={0}
-          aria-label={'Tendencia de los últimos ' + data.length + ' meses. Usá flechas para recorrer los meses.'}
-          onFocus={() => { if (active === null && data.length > 0) setActive(data.length - 1); }}
-          onBlur={() => setActive(null)}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowRight') { event.preventDefault(); setActive((current) => Math.min(data.length - 1, (current ?? data.length - 1) + 1)); }
-            if (event.key === 'ArrowLeft') { event.preventDefault(); setActive((current) => Math.max(0, (current ?? data.length - 1) - 1)); }
-            if (event.key === 'Escape') setActive(null);
-          }}
+          preserveAspectRatio="none"
+          className="h-52 w-full sm:h-64"
+          role="group"
+          aria-label={'Tendencia de los últimos ' + data.length + ' meses'}
         >
           {gridValues.map((ratio) => (
             <g key={ratio}>
               <line x1={PL} x2={W - PR} y1={y(max * ratio)} y2={y(max * ratio)} stroke={CHART.grid} strokeWidth={1} />
-              <text x={PL - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={10} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
+              <text x={PL - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
             </g>
           ))}
 
@@ -106,17 +99,23 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
                     />
                   );
                 })}
-                <text x={groupX + groupWidth / 2} y={H - 12} textAnchor="middle" fontSize={10} fill={CHART.axis}>{point.label}</text>
+                <text x={groupX + groupWidth / 2} y={H - 12} textAnchor="middle" fontSize={13} fill={CHART.axis}>{point.label.split(' ')[0]}</text>
                 <g
                   tabIndex={0}
-                  role="img"
-                  aria-label={point.label + ': ingresos ' + formatPyg(point.income, privacy) + ', gastos ' + formatPyg(point.expense, privacy) + ', ahorro ' + formatPyg(point.savings, privacy)}
+                  role="button"
+                  aria-label={formatMonthYearPY(point.month) + ': ingresos ' + formatGuarani(point.income, { privacy }) + ', gastos ' + formatGuarani(point.expense, { privacy }) + ', ahorro ' + formatGuarani(point.savings, { privacy })}
                   onMouseEnter={() => setActive(index)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(index)}
                   onBlur={() => setActive(null)}
                   onClick={() => setActive(index)}
                   onTouchStart={() => setActive(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setActive(index);
+                    }
+                  }}
                 >
                   <rect x={PL + index * band} y={PT} width={band} height={IH} fill="transparent" className="cursor-pointer" />
                 </g>
@@ -127,11 +126,11 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
 
         {activePoint ? (
           <ChartTooltip x={activeX} y={6}>
-            <p className="mb-1 font-medium text-[var(--ink)]">{activePoint.label}</p>
+            <p className="mb-1 font-medium text-[var(--ink-primary)]">{activePoint.label}</p>
             {KEYS.map((key) => (
-              <p key={key} className="tabular flex items-center justify-between gap-3 text-[var(--ink-muted)]">
+              <p key={key} className="tabular flex items-center justify-between gap-3 text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full" style={{ backgroundColor: SERIES_COLORS[key] }} aria-hidden="true" />{LABELS[key]}</span>
-                <span style={{ color: hidden[key] ? '#6B7280' : SERIES_COLORS[key] }}>{formatPyg(activePoint[key], privacy)}</span>
+                <span style={{ color: hidden[key] ? 'var(--ink-muted)' : SERIES_COLORS[key] }}>{formatGuarani(activePoint[key], { privacy })}</span>
               </p>
             ))}
           </ChartTooltip>

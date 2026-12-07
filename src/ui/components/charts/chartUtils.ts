@@ -1,15 +1,22 @@
-import { formatPyg } from '../../../domain/currency.ts';
+import { formatGuarani, formatGuaraniCompact, formatShortDatePY } from '../../../domain/formatters.ts';
 
-export const SERIES_COLORS = { income: '#10B981', expense: '#F43F5E', savings: '#F59E0B' } as const;
+/** Series y ejes leen los tokens del tema: cambian solos entre Oscuro y Papel. */
+export const SERIES_COLORS = {
+  income: 'var(--semantic-positive)',
+  expense: 'var(--semantic-negative)',
+  savings: 'var(--chart-4)',
+} as const;
+
 export const CHART = {
-  ideal: '#64748B',
-  grid: '#1F2937',
-  axis: '#8A94A6',
-  muted: '#9CA3AF',
-  ink: '#F9FAFB',
-  accent: '#10B981',
-  expense: '#F43F5E',
-  barMuted: '#64748B',
+  ideal: 'var(--ink-muted)',
+  grid: 'var(--border-hairline)',
+  axis: 'var(--ink-muted)',
+  muted: 'var(--ink-secondary)',
+  ink: 'var(--ink-primary)',
+  accent: 'var(--ink-primary)',
+  expense: 'var(--chart-4)',
+  cash: 'var(--semantic-warning)',
+  barMuted: 'var(--border-strong)',
 } as const;
 
 /** Redondea hacia arriba a un máximo legible para ejes (1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10 × 10^n). */
@@ -28,22 +35,14 @@ export function percentOf(part: number, total: number): number {
 }
 
 export function formatDayMonth(iso: string): string {
-  const parts = iso.split('-');
-  return (parts[2] ?? '') + '/' + (parts[1] ?? '');
+  return formatShortDatePY(iso);
 }
 
-/** Etiqueta compacta de eje: ₲ 1,2M · ₲ 850k · ₲ 0. En privacidad no revela cifras. */
+/** Etiqueta compacta de eje: ₲ 3,2 M · ₲ 450 mil · ₲ 0. */
 export function formatAxis(value: number, privacy: boolean): string {
-  if (privacy) return '₲ ••';
-  if (value === 0) return '₲ 0';
-  if (Math.abs(value) >= 1_000_000) {
-    const millions = value / 1_000_000;
-    return '₲ ' + (Math.abs(millions) >= 10 ? Math.round(millions).toString() : millions.toFixed(1).replace('.', ',')) + 'M';
-  }
-  if (Math.abs(value) >= 1_000) return '₲ ' + Math.round(value / 1_000).toString() + 'k';
-  return formatPyg(value);
+  return formatGuaraniCompact(value, privacy);
 }
 
 export function money(value: number, privacy: boolean): string {
-  return formatPyg(value, privacy);
+  return formatGuarani(value, { privacy });
 }

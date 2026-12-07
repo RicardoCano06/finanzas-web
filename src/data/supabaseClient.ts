@@ -6,7 +6,7 @@ export const supabase: SupabaseClient = createClient(env.VITE_SUPABASE_URL, env.
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
     storageKey: 'finanza-auth',
   },
 });

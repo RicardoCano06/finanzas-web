@@ -44,8 +44,10 @@ describe('parseSmartEntry', () => {
     expect(parseSmartEntry('1.500 comida', categories, accounts).amount).toBe(1500);
   });
 
-  it('k y m', () => {
+  it('k, m y mil', () => {
     expect(parseSmartEntry('28k', categories, accounts).amount).toBe(28000);
+    expect(parseSmartEntry('28mil', categories, accounts).amount).toBe(28000);
+    expect(parseSmartEntry('28 mil', categories, accounts).amount).toBe(28000);
     expect(parseSmartEntry('1.5m', categories, accounts).amount).toBe(1500000);
     expect(parseSmartEntry('2M', categories, accounts).amount).toBe(2000000);
   });

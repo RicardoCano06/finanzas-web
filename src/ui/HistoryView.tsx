@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Filter, Pencil, Search, X } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Card } from './components/Card.tsx';
@@ -6,10 +6,13 @@ import { Button } from './components/Button.tsx';
 import { Money } from './components/Money.tsx';
 import { TextField, SelectField } from './components/Inputs.tsx';
 import { TransactionsTable, TYPE_LABELS } from './components/TransactionsTable.tsx';
+import { ConfirmDialog } from './components/FormDialog.tsx';
 import { evaluatePygExpression } from '../domain/currency.ts';
 import { isInMonth } from '../domain/ledger.ts';
 import { normalizeText } from '../domain/smartInput.ts';
+import { formatMonthYearPY } from '../domain/formatters.ts';
 import type { Transaction, TransactionType } from '../domain/types.ts';
+import { readUrlParam, replaceUrlParams } from './urlState.ts';
 
 export function HistoryView({ month, privacy }: { month: string; privacy: boolean }) {
   const { snapshot, userId, repository, reload } = useFinance();
@@ -18,11 +21,14 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
   const categories = useMemo(() => snapshot.categories.filter((c) => !c.is_archived), [snapshot.categories]);
 
   const [fAccount, setFAccount] = useState('');
-  const [fCategory, setFCategory] = useState('');
-  const [fType, setFType] = useState('');
+  const [fCategory, setFCategory] = useState(() => readUrlParam('categoria') ?? '');
+  const [fType, setFType] = useState(() => readUrlParam('tipo') ?? '');
   const [fTag, setFTag] = useState('');
   const [fSearch, setFSearch] = useState('');
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState('');
   const [editNote, setEditNote] = useState('');
   const [editDate, setEditDate] = useState('');
@@ -51,6 +57,10 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
     return true;
   }), [monthTxs, fAccount, fCategory, fType, fTag, fSearch, accountNames, categoryNames]);
 
+  useEffect(() => {
+    replaceUrlParams({ tipo: fType || null, categoria: fCategory || null });
+  }, [fType, fCategory]);
+
   const hasFilters = Boolean(fAccount || fCategory || fType || fTag || fSearch);
   const filteredIncome = filtered.reduce((acc, t) => acc + (t.type === 'income' || t.type === 'receivable_repayment' ? t.amount : 0), 0);
   const filteredExpense = filtered.reduce((acc, t) => acc + (t.type === 'expense' || t.type === 'receivable_outflow' ? t.amount : 0), 0);
@@ -66,7 +76,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
   }
 
   async function saveEdit() {
-    if (!editing) return;
+    if (!editing || busy) return;
     const amount = evaluatePygExpression(editAmount);
     if (amount === null || amount <= 0) { setEditError('Ingresá un importe válido mayor a cero.'); return; }
     setBusy(true);
@@ -78,11 +88,20 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
     finally { setBusy(false); }
   }
 
-  async function remove(t: Transaction) {
-    if (!window.confirm('¿Borrar este movimiento? No se puede deshacer.')) return;
-    await repository.deleteTransaction(userId, t.id);
-    if (editing?.id === t.id) setEditing(null);
-    await reload();
+  async function remove() {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await repository.deleteTransaction(userId, deleteTarget.id);
+      if (editing?.id === deleteTarget.id) setEditing(null);
+      setDeleteTarget(null);
+      await reload();
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : 'No se pudo borrar el movimiento.');
+    } finally {
+      setDeleteBusy(false);
+    }
   }
 
   return (
@@ -90,29 +109,35 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Historial</h1>
-          <p className="num text-sm text-[var(--ink-muted)]">{monthTxs.length} movimientos en el mes · mostrando {filtered.length}</p>
+          <p className="num text-sm text-[var(--ink-secondary)]">{monthTxs.length} movimientos en {formatMonthYearPY(month)} · mostrando {filtered.length}</p>
         </div>
         <div className="num flex items-center gap-3 text-xs">
-          <span className="text-[var(--emerald)]">+<Money amount={filteredIncome} masked={privacy} /></span>
-          <span className="text-[var(--coral)]">−<Money amount={filteredExpense} masked={privacy} /></span>
+          <span className="text-[var(--semantic-positive)]">+<Money amount={filteredIncome} masked={privacy} /></span>
+          <span className="text-[var(--semantic-negative)]">−<Money amount={filteredExpense} masked={privacy} /></span>
         </div>
       </header>
 
       {editing ? (
-        <Card ariaLabel={'Editar ' + (editing.note || TYPE_LABELS[editing.type])} className="border-[var(--emerald)]/40">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-semibold"><Pencil size={16} aria-hidden="true" /> Editar movimiento</h2>
-            <button type="button" onClick={() => setEditing(null)} aria-label="Cancelar edición" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)]"><X size={18} aria-hidden="true" /></button>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <TextField label="Importe (₲)" value={editAmount} onChange={setEditAmount} inputMode="decimal" error={editError ?? undefined} />
-            <TextField label="Nota" value={editNote} onChange={setEditNote} maxLength={160} />
-            <TextField label="Fecha" type="date" value={editDate} onChange={setEditDate} />
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button variant="primary" size="sm" disabled={busy} onClick={() => void saveEdit()}>{busy ? 'Guardando…' : 'Guardar cambios'}</Button>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancelar</Button>
-          </div>
+        <Card ariaLabel={'Editar ' + (editing.note || TYPE_LABELS[editing.type])} className="border-[var(--border-strong)]">
+          <form
+            aria-labelledby="history-edit-title"
+            noValidate
+            onSubmit={(event) => { event.preventDefault(); void saveEdit(); }}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 id="history-edit-title" className="flex items-center gap-2 font-semibold"><Pencil size={16} aria-hidden="true" /> Editar movimiento</h2>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Cancelar edición" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={18} aria-hidden="true" /></button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <TextField label="Importe (₲)" value={editAmount} onChange={setEditAmount} inputMode="decimal" error={editError ?? undefined} />
+              <TextField label="Nota" value={editNote} onChange={setEditNote} maxLength={240} />
+              <TextField label="Fecha" type="date" value={editDate} onChange={setEditDate} />
+            </div>
+            <div className="mt-3 flex gap-2">
+              <Button type="submit" variant="primary" size="sm" disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancelar</Button>
+            </div>
+          </form>
         </Card>
       ) : null}
 
@@ -123,21 +148,37 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="flex items-center gap-1.5 text-[var(--ink-muted)]"><Search size={15} aria-hidden="true" /> Buscar</span>
+            <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]"><Search size={15} aria-hidden="true" /> Buscar</span>
             <input id="history-search" type="search" name="q" value={fSearch} onChange={(e) => setFSearch(e.target.value)} placeholder="Nota, etiqueta, billetera…" enterKeyHint="search"
-              className="touch min-h-[48px] rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-[var(--ink)] placeholder:text-[var(--ink-subtle)]" />
+              className="touch min-h-[48px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]" />
           </label>
           <SelectField label="Billetera" value={fAccount} onChange={setFAccount} options={[{ value: '', label: 'Todas' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]} />
           <SelectField label="Categoría" value={fCategory} onChange={setFCategory} options={[{ value: '', label: 'Todas' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
           <SelectField label="Tipo" value={fType} onChange={setFType} options={[{ value: '', label: 'Todos' }, ...(Object.keys(TYPE_LABELS) as TransactionType[]).map((t) => ({ value: t, label: TYPE_LABELS[t] }))]} />
-          <SelectField label="#Tag" value={fTag} onChange={setFTag} options={[{ value: '', label: 'Todas' }, ...allTags.map((t) => ({ value: t, label: '#' + t }))]} />
+          <SelectField label="#Etiqueta" value={fTag} onChange={setFTag} options={[{ value: '', label: 'Todas' }, ...allTags.map((t) => ({ value: t, label: '#' + t }))]} />
         </div>
       </Card>
 
       <Card ariaLabel="Movimientos del mes">
         <TransactionsTable transactions={filtered} accounts={snapshot.accounts} categories={snapshot.categories} privacy={privacy}
-          onEdit={startEdit} onDelete={(t) => void remove(t)} ariaLabel="Movimientos del mes" emptyLabel="Sin movimientos con estos filtros." />
+          onEdit={startEdit} onDelete={(t) => { setDeleteError(null); setDeleteTarget(t); }} ariaLabel="Movimientos del mes" emptyLabel="Sin movimientos con estos filtros." />
       </Card>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Borrar movimiento"
+        confirmLabel="Borrar"
+        onClose={() => { if (!deleteBusy) setDeleteTarget(null); }}
+        onConfirm={() => void remove()}
+        busy={deleteBusy}
+        error={deleteError}
+        message={deleteTarget ? (
+          <div className="flex flex-col gap-2">
+            <p>Se va a borrar este movimiento por <span className="num font-medium text-[var(--ink-primary)]"><Money amount={deleteTarget.amount} masked={privacy} /></span>.</p>
+            <p>No se puede deshacer.</p>
+          </div>
+        ) : null}
+      />
     </div>
   );
 }

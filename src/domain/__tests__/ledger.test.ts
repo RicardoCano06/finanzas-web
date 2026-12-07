@@ -18,7 +18,8 @@ const accounts: Account[] = [acc(BANK, 'Banco / QR', 'bank_qr', 100000), acc(CAS
 
 const profile: Profile = {
   id: USER, display_name: 'Ricardo', default_monthly_income: 3185000, default_monthly_savings: 800000,
-  ant_expense_threshold: 50000, tracking_start_month: '2026-01-01', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+  ant_expense_threshold: 50000, tracking_start_month: '2026-01-01', role: 'admin', onboarding_completed: true,
+  created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
 };
 
 let seq = 0;

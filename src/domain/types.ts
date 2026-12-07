@@ -17,6 +17,9 @@ export type AccountKind = 'bank_qr' | 'cash' | 'savings';
 export type CategoryKind = 'expense' | 'income';
 export type SavingsGoalStatus = 'active' | 'completed' | 'archived';
 export type ReceivableStatus = 'pending' | 'settled' | 'cancelled';
+export type ProfileRole = 'admin' | 'member';
+export type DocumentType = 'pay_stub' | 'invoice' | 'receipt' | 'other';
+export type AllowedDocumentMime = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
 
 export type TransactionType =
   | 'income'
@@ -33,6 +36,8 @@ export interface Profile {
   default_monthly_savings: Pyg;
   ant_expense_threshold: Pyg;
   tracking_start_month: IsoDate;
+  role: ProfileRole;
+  onboarding_completed: boolean;
   created_at: IsoDateTime;
   updated_at: IsoDateTime;
 }
@@ -70,6 +75,8 @@ export interface SavingsGoal {
   target_amount: Pyg;
   target_date: IsoDate | null;
   status: SavingsGoalStatus;
+  /** Exactamente una meta activa puede ser la principal del usuario. */
+  is_primary: boolean;
   created_at: IsoDateTime;
   updated_at: IsoDateTime;
 }
@@ -106,6 +113,8 @@ export interface Receivable {
   user_id: Uuid;
   debtor_name: string;
   description: string;
+  /** Nota libre opcional; la UI histórica usa description como detalle. */
+  note?: string | null;
   amount: Pyg;
   occurred_on: IsoDate;
   status: ReceivableStatus;
@@ -147,4 +156,49 @@ export interface FinanceSnapshot {
   quick_shortcuts: QuickShortcut[];
   receivables: Receivable[];
   transactions: Transaction[];
+}
+
+/** Codigo de invitacion de un solo uso. Solo los administradores lo ven. */
+export interface InviteCode {
+  id: Uuid;
+  /** Formato canonico XXXX-XXXX (mayusculas y digitos). */
+  code: string;
+  note: string | null;
+  /** Derivado de used_at por el mapeador de datos. */
+  is_used: boolean;
+  used_at: IsoDateTime | null;
+  expires_at: IsoDateTime | null;
+  created_at: IsoDateTime;
+}
+
+/** Comprobante privado (PDF/JPG/PNG/WebP) guardado en Storage. */
+export interface FinancialDocument {
+  id: Uuid;
+  user_id: Uuid;
+  transaction_id: Uuid | null;
+  doc_type: DocumentType;
+  title: string;
+  issuer_name: string | null;
+  /** RUC paraguayo con digito verificador, formato 1234567-8. */
+  issuer_ruc: string | null;
+  document_date: IsoDate;
+  total_amount: Pyg | null;
+  iva_10_amount: Pyg | null;
+  iva_5_amount: Pyg | null;
+  storage_path: string;
+  file_name: string;
+  mime_type: AllowedDocumentMime;
+  file_size_bytes: number;
+  sha256_hex: string;
+  notes: string | null;
+  created_at: IsoDateTime;
+  updated_at: IsoDateTime;
+}
+
+/** Resumen de comprobantes de un mes (o de todos si no se filtra). */
+export interface DocumentTotals {
+  count: number;
+  total: Pyg;
+  iva_10: Pyg;
+  iva_5: Pyg;
 }

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { evaluatePygExpression } from '../../domain/currency.ts';
-import { formatPyg } from '../../domain/currency.ts';
+import { formatGuarani } from '../../domain/formatters.ts';
 import { cn } from '../cn.ts';
 
 export interface TextFieldProps {
@@ -23,9 +23,10 @@ export interface TextFieldProps {
   max?: number;
   step?: number;
   enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+  spellCheck?: boolean;
 }
 
-export function TextField({ label, value, onChange, type = 'text', name, id, hint, error, placeholder, autoComplete, inputMode, required, autoFocus, disabled, maxLength, min, max, step, enterKeyHint }: TextFieldProps) {
+export function TextField({ label, value, onChange, type = 'text', name, id, hint, error, placeholder, autoComplete, inputMode, required, autoFocus, disabled, maxLength, min, max, step, enterKeyHint, spellCheck }: TextFieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
   const descId = hint ? `${fieldId}-hint` : undefined;
@@ -33,10 +34,11 @@ export function TextField({ label, value, onChange, type = 'text', name, id, hin
   const describedBy = [descId, errId].filter(Boolean).join(' ') || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-muted)]">{label}{required ? <span aria-hidden="true" className="text-[var(--coral)]"> *</span> : null}</label>
+      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-secondary)]">{label}{required ? <span aria-hidden="true" className="text-[var(--semantic-negative)]"> *</span> : null}</label>
       <input
         id={fieldId}
         name={name ?? fieldId}
+        lang="es-PY"
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -51,12 +53,13 @@ export function TextField({ label, value, onChange, type = 'text', name, id, hin
         max={max}
         step={step}
         enterKeyHint={enterKeyHint}
+        spellCheck={spellCheck ?? (type === 'email' || type === 'password' ? false : undefined)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={cn('touch min-h-[48px] w-full rounded-lg border bg-[var(--bg)] px-3 py-2 text-[var(--ink)] placeholder:text-[var(--ink-subtle)]', error ? 'border-[var(--coral)]' : 'border-[var(--border)]', disabled ? 'opacity-60' : '')}
+        className={cn('touch min-h-[48px] w-full rounded-md border bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]', disabled ? 'opacity-60' : '')}
       />
-      {hint ? <p id={descId} className="text-xs text-[var(--ink-subtle)]">{hint}</p> : null}
-      {error ? <p id={errId} role="alert" className="text-xs font-medium text-[var(--coral)]">{error}</p> : null}
+      {hint ? <p id={descId} className="text-xs text-[var(--ink-muted)]">{hint}</p> : null}
+      {error ? <p id={errId} role="alert" className="text-xs font-medium text-[var(--semantic-negative)]">{error}</p> : null}
     </div>
   );
 }
@@ -77,9 +80,9 @@ export function SelectField({ label, value, onChange, options, name, id, require
   const fieldId = id ?? autoId;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-muted)]">{label}</label>
-      <select id={fieldId} name={name ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} required={required} disabled={disabled}
-        className="touch min-h-[48px] w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-[var(--ink)]">
+      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-secondary)]">{label}</label>
+      <select id={fieldId} lang="es-PY" name={name ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} required={required} disabled={disabled}
+        className="touch min-h-[48px] w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)]">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -93,12 +96,15 @@ export function MoneyInput({ label, raw, onRawChange, hint, error, name, id, aut
   const evaluated = raw.trim() === '' ? null : evaluatePygExpression(raw);
   const isExpression = /[+\-*/]/.test(raw);
   const descId = `${fieldId}-result`;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const describedBy = [descId, errorId].filter(Boolean).join(' ');
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-muted)]">{label}</label>
+      <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-secondary)]">{label}</label>
       <input
         id={fieldId}
         name={name ?? fieldId}
+        lang="es-PY"
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -109,13 +115,13 @@ export function MoneyInput({ label, raw, onRawChange, hint, error, name, id, aut
         autoFocus={autoFocus}
         placeholder="35.000 + 12.000"
         aria-invalid={error ? true : undefined}
-        aria-describedby={descId}
-        className={cn('touch num min-h-[52px] w-full rounded-lg border bg-[var(--bg)] px-3 py-2 text-lg text-[var(--ink)] placeholder:text-[var(--ink-subtle)]', error ? 'border-[var(--coral)]' : 'border-[var(--border)]')}
+        aria-describedby={describedBy}
+        className={cn('touch num min-h-[52px] w-full rounded-md border bg-[var(--bg-elevated)] px-3 py-2 text-lg text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]')}
       />
       <p id={descId} className="num text-xs" aria-live="polite">
-        {raw.trim() === '' ? (hint ?? 'Podés usar + − * / y puntos de miles.') : evaluated === null ? <span className="text-[var(--coral)]">Expresión inválida</span> : <span className="text-[var(--emerald)]">= {formatPyg(evaluated)}{isExpression ? '' : ''}</span>}
+        {raw.trim() === '' ? (hint ?? 'Podés usar + − * / y puntos de miles.') : evaluated === null ? <span className="text-[var(--semantic-negative)]">Expresión inválida</span> : <span className="text-[var(--ink-primary)]">= {formatGuarani(evaluated)}{isExpression ? '' : ''}</span>}
       </p>
-      {error ? <p role="alert" className="text-xs font-medium text-[var(--coral)]">{error}</p> : null}
+      {error ? <p id={errorId} role="alert" className="text-xs font-medium text-[var(--semantic-negative)]">{error}</p> : null}
     </div>
   );
 }

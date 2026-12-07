@@ -2,6 +2,7 @@
 import type {
   Account, AccountKind, IsoDate, MonthKey, Profile, Pyg, Receivable, RecurringExpense, SavingsGoal, Transaction, TransactionDraft,
 } from './types.ts';
+import { localDateIso } from './dates.ts';
 
 // ---------- helpers de mes ----------
 
@@ -134,7 +135,7 @@ export function computeCarryoverPreviousMonths(transactions: Transaction[], prof
 export function computeMonthlyMetrics(input: MonthlyMetricsInput): MonthlyMetrics {
   const { profile, transactions, recurringExpenses, receivables } = input;
   const month = normalizeMonth(input.month);
-  const today = input.today ?? new Date().toISOString().slice(0, 10);
+  const today = input.today ?? localDateIso();
   const todayMonth = monthKey(today);
 
   let monthIncome = 0;
@@ -238,7 +239,7 @@ export interface CarryoverSweep { amount: Pyg; transaction: TransactionDraft | n
 export function sweepCarryoverToGoal(input: CarryoverSweepInput): CarryoverSweep {
   const carry = computeCarryoverPreviousMonths(input.transactions, input.profile, input.month);
   if (carry <= 0) return { amount: 0, transaction: null };
-  const occurredOn = input.occurredOn ?? new Date().toISOString().slice(0, 10);
+  const occurredOn = input.occurredOn ?? localDateIso();
   return {
     amount: carry,
     transaction: {

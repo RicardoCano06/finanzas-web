@@ -11,6 +11,8 @@ Lenguaje canónico del proyecto. Sin detalles de implementación.
 - **Transferencia interna:** mover dinero entre tus propias billeteras; no cambia tu patrimonio ni el presupuesto.
 - **Categoría:** clasificación de ingreso o gasto (ej. Comida, Transporte / Bolt, Gym / Salud). No es una billetera.
 - **Meta de ahorro:** objetivo con importe objetivo y fecha. Se alimenta con **aportes a meta**. Por defecto: **Xiaomi POCO F8 Pro (256 GB)**, objetivo ₲ 3.200.000. Un aporte mueve dinero a una billetera de ahorro y cuenta como ahorro del mes.
+- **Meta principal:** la meta activa que recibe los aportes rápidos del inicio. Hay exactamente una por usuario mientras tenga metas activas; se cambia con **Hacer principal**.
+- **Archivar meta:** quitar una meta de la lista activa sin borrar sus aportes. El saldo acumulado permanece en la billetera de ahorro y los movimientos históricos se conservan.
 - **Sobrante acumulado (carryover):** saldo neto (ingresos - gastos - ahorro) arrastrado de meses anteriores desde el mes de inicio de seguimiento. Puede ser positivo o negativo.
 - **Presupuesto disponible:** ingresos del mes + sobrante acumulado - gastos del mes - ahorro del mes.
 - **Cuota diaria sugerida:** presupuesto disponible tras gastos fijos pendientes, dividido por los días restantes del mes.
@@ -40,3 +42,14 @@ Lenguaje canónico del proyecto. Sin detalles de implementación.
 - **Estructura fijo / variable:** gasto fijo = vinculado a un **gasto fijo mensual** o a una categoría de servicios/fijos; el resto es variable.
 - **Ticket promedio:** gasto total del período dividido por la cantidad de gastos.
 - **Día más costoso:** fecha con mayor gasto sumado del período.
+- **Alias o apodo:** nombre visible opcional del usuario. Si falta o viene vacío, el perfil usa exactamente **Usuario**; nunca se deriva del correo electrónico.
+- **Invitación:** código de un solo uso con nota y fechas. El cliente conoce el código, `used_at` y un estado derivado `is_used`; nunca recibe `used_by`, `created_by` ni identificadores de otras cuentas.
+- **Enlace de recuperación:** enlace de un solo uso enviado por correo para restablecer la contraseña. Si venció o ya se usó, el mensaje es siempre el mismo y no revela si la cuenta existe.
+- **Sesión de recuperación:** estado temporal de Supabase (`PASSWORD_RECOVERY`) que permite cambiar la contraseña incluso si hay un PIN local; al completarlo se borra ese PIN.
+- **Texto saneado:** entrada de usuario sin caracteres de control o invisibles, con espacios normalizados cuando el campo es de una línea y limitada a la longitud canónica de su campo. Se valida después de limpiar, nunca antes.
+- **Inyección de fórmulas CSV:** contenido que una hoja de cálculo interpretaría como fórmula al abrir una exportación. Se neutraliza anteponiendo un apóstrofo a las celdas que empiezan con `=`, `+`, `-` o `@`.
+- **Límite de frecuencia (rate limit):** cantidad máxima de operaciones de un usuario en una ventana de tiempo. Se aplica antes de escribir y no depende de la interfaz.
+- **Cuota de almacenamiento:** máximo de comprobantes y de bytes acumulados por usuario. Se verifica al registrar cada comprobante, además del límite individual de tamaño.
+- **Operación en vuelo (single-flight):** mutación iniciada y todavía no confirmada. Un segundo toque sobre la misma operación reutiliza su resultado en vez de duplicar la escritura.
+- **Ráfaga de mutaciones:** conjunto de escrituras de un usuario dentro de una ventana de 60 segundos. El cliente frena antes de llegar a la API.
+- **Verificación Turnstile:** prueba anti-bots opcional en los formularios de acceso. Solo se activa cuando el sitio configura una clave pública; en local/demo no se carga ningún script externo.

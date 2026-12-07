@@ -18,9 +18,9 @@ export function normalizeText(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-/** token de monto: miles con punto, decimal con , o ., sufijo k/m. */
+/** token de monto: miles con punto, decimal con coma o punto, sufijo mil/k/m. */
 const AMOUNT_RE =
-  /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?|\d+)\s*([kKmM])?/;
+  /(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?|\d+)\s*(mil|[kKmM])?/;
 
 const WALLET_KEYWORDS: { kind: AccountKind; words: string[] }[] = [
   { kind: 'bank_qr', words: ['qr', 'banco', 'transf', 'transferencia', 'bancario', 'debito', 'cuenta'] },
@@ -40,7 +40,7 @@ function parseAmountCore(numPart: string, suffix: string | null): number | null 
   if (!Number.isFinite(n)) return null;
   if (suffix) {
     const k = suffix.toLowerCase();
-    if (k === 'k') n *= 1000;
+    if (k === 'k' || k === 'mil') n *= 1000;
     else if (k === 'm') n *= 1_000_000;
   }
   return Math.round(n);

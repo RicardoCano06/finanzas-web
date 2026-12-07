@@ -1,17 +1,12 @@
 /** Guaraníes paraguayos (PYG) enteros. Sin centavos. */
+import { formatGuarani, MASKED_GUARANI } from './formatters.ts';
 
 export const PYG_CURRENCY_SYMBOL = '₲';
-export const MASKED_PYG = '₲ ••••••';
+export const MASKED_PYG = MASKED_GUARANI;
 
-/** Formatea un importe entero con prefijo ₲ y punto de miles: '₲ 3.185.000', '-₲ 25.000'. */
+/** Compatibilidad: usá formatGuarani para código nuevo. */
 export function formatPyg(amount: number, masked = false): string {
-  if (masked) return MASKED_PYG;
-  if (!Number.isFinite(amount)) return '₲ 0';
-  const rounded = Math.round(amount);
-  const negative = rounded < 0;
-  const abs = Math.abs(rounded);
-  const withThousands = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${negative ? '-' : ''}₲ ${withThousands}`;
+  return formatGuarani(amount, { privacy: masked });
 }
 
 function isDigit(c: string): boolean {
@@ -48,8 +43,12 @@ function tokenize(expr: string): Token[] | null {
         const d = expr.charAt(j);
         if (isDigit(d) || d === '.') { s += d; j++; } else break;
       }
-      const num = parsePygNumber(s);
-      if (num === null) return null;
+      let suffix = '';
+      while (j < expr.length && /[a-zA-Z]/.test(expr.charAt(j))) { suffix += expr.charAt(j).toLowerCase(); j++; }
+      if (suffix && suffix !== 'k' && suffix !== 'm' && suffix !== 'mil') return null;
+      const base = parsePygNumber(s);
+      if (base === null) return null;
+      const num = suffix === 'k' || suffix === 'mil' ? base * 1000 : suffix === 'm' ? base * 1_000_000 : base;
       tokens.push({ kind: 'num', value: num });
       i = j;
       continue;

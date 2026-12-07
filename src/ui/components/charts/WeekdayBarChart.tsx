@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import type { WeekdayStat } from '../../../domain/analytics.ts';
-import { formatPyg } from '../../../domain/currency.ts';
+import { formatGuarani } from '../../../domain/formatters.ts';
 import { ChartTooltip } from './ChartTooltip.tsx';
 import { CHART, formatAxis, niceMax, percentOf } from './chartUtils.ts';
 
-const W = 460;
-const H = 240;
-const PL = 44;
-const PR = 12;
-const PT = 22;
+const W = 360;
+const H = 220;
+const PL = 54;
+const PR = 8;
+const PT = 20;
 const PB = 34;
 const IW = W - PL - PR;
 const IH = H - PT - PB;
@@ -31,22 +31,15 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
       <div className="relative">
         <svg
           viewBox={'0 0 ' + W + ' ' + H}
-          className="h-auto w-full"
-          role="img"
-          tabIndex={0}
-          aria-label={'Gasto por día de la semana. Día más costoso: ' + (hasData ? data[peak]?.label : 'sin datos') + '. Usá flechas para recorrer los días.'}
-          onFocus={() => { if (active === null) setActive(peak); }}
-          onBlur={() => setActive(null)}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowRight') { event.preventDefault(); setActive((current) => Math.min(6, (current ?? peak) + 1)); }
-            if (event.key === 'ArrowLeft') { event.preventDefault(); setActive((current) => Math.max(0, (current ?? peak) - 1)); }
-            if (event.key === 'Escape') setActive(null);
-          }}
+          preserveAspectRatio="none"
+          className="h-52 w-full sm:h-64"
+          role="group"
+          aria-label={'Gasto por día de la semana. Día más costoso: ' + (hasData ? data[peak]?.label : 'sin datos')}
         >
           {gridValues.map((ratio) => (
             <g key={ratio}>
               <line x1={PL} x2={W - PR} y1={y(max * ratio)} y2={y(max * ratio)} stroke={CHART.grid} strokeWidth={1} />
-              <text x={PL - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={10} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
+              <text x={PL - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
             </g>
           ))}
 
@@ -66,18 +59,24 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
                   fill={isPeak ? CHART.accent : CHART.barMuted}
                   opacity={dimmed ? 0.45 : 1}
                 />
-                <text x={barX + barWidth / 2} y={H - 12} textAnchor="middle" fontSize={10} fill={isPeak ? CHART.ink : CHART.axis}>{day.label}</text>
-                {isPeak ? <text x={barX + barWidth / 2} y={PT + IH - height - 5} textAnchor="middle" fontSize={9} fill={CHART.accent} className="tabular">{formatAxis(day.totalAmount, privacy)}</text> : null}
+                <text x={barX + barWidth / 2} y={H - 12} textAnchor="middle" fontSize={14} fill={isPeak ? CHART.ink : CHART.axis}>{day.label}</text>
+                {isPeak ? <text x={barX + barWidth / 2} y={PT + IH - height - 5} textAnchor="middle" fontSize={13} fill={CHART.accent} className="tabular">{formatAxis(day.totalAmount, privacy)}</text> : null}
                 <g
                   tabIndex={0}
-                  role="img"
-                  aria-label={day.label + ': ' + formatPyg(day.totalAmount, privacy) + ' en ' + day.count + ' gastos, promedio ' + formatPyg(day.averageAmount, privacy)}
+                  role="button"
+                  aria-label={day.label + ': ' + formatGuarani(day.totalAmount, { privacy }) + ' en ' + day.count + ' gastos, promedio ' + formatGuarani(day.averageAmount, { privacy })}
                   onMouseEnter={() => setActive(index)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(index)}
                   onBlur={() => setActive(null)}
                   onClick={() => setActive(index)}
                   onTouchStart={() => setActive(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setActive(index);
+                    }
+                  }}
                 >
                   <rect x={PL + index * band} y={PT} width={band} height={IH} fill="transparent" className="cursor-pointer" />
                 </g>
@@ -88,16 +87,16 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
 
         {activeDay ? (
           <ChartTooltip x={activeX} y={4}>
-            <p className="font-medium text-[var(--ink)]">{activeDay.label}</p>
-            <p className="tabular text-[var(--ink-muted)]">{formatPyg(activeDay.totalAmount, privacy)} · {activeDay.count} gastos</p>
-            <p className="tabular text-[var(--ink-subtle)]">Promedio {formatPyg(activeDay.averageAmount, privacy)}</p>
+            <p className="font-medium text-[var(--ink-primary)]">{activeDay.label}</p>
+            <p className="tabular text-[var(--ink-secondary)]">{formatGuarani(activeDay.totalAmount, { privacy })} · {activeDay.count} gastos</p>
+            <p className="tabular text-[var(--ink-muted)]">Promedio {formatGuarani(activeDay.averageAmount, { privacy })}</p>
           </ChartTooltip>
         ) : null}
       </div>
 
-      <p className="num text-xs text-[var(--ink-muted)]">
-        Día pico: <span className="font-medium text-[var(--ink)]">{hasData ? data[peak]?.label : '—'}</span>
-        {hasData ? <span> · {formatPyg(data[peak]?.totalAmount ?? 0, privacy)}</span> : null}
+      <p className="num text-xs text-[var(--ink-secondary)]">
+        Día pico: <span className="font-medium text-[var(--ink-primary)]">{hasData ? data[peak]?.label : '—'}</span>
+        {hasData ? <span> · {formatGuarani(data[peak]?.totalAmount ?? 0, { privacy })}</span> : null}
       </p>
     </div>
   );
