@@ -3,7 +3,7 @@ import type { CategoryBreakdownItem } from '../../../domain/analytics.ts';
 import { formatGuarani, formatPercent } from '../../../domain/formatters.ts';
 import { cn } from '../../cn.ts';
 
-const SIZE = 180;
+const SIZE = 200;
 const CENTER = SIZE / 2;
 const RADIUS = 64;
 const STROKE = 22;
@@ -28,7 +28,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
   if (items.length === 0) {
     return (
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <div className="mx-auto h-40 w-40 shrink-0 sm:h-44 sm:w-44">
+        <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
           <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
             <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="var(--border-hairline)" strokeWidth={STROKE} />
             <text x={CENTER} y={CENTER} textAnchor="middle" fontSize={16} fill="var(--ink-muted)">Sin gastos</text>
@@ -41,7 +41,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <div className="mx-auto h-40 w-40 shrink-0 sm:h-44 sm:w-44">
+      <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
         <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
           <g transform="rotate(-90 90 90)">
             {items.map((item, index) => {

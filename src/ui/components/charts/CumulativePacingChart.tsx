@@ -3,25 +3,25 @@ import type { DailyCumulativeSeries } from '../../../domain/analytics.ts';
 import { formatGuarani, todayAsuncionIso } from '../../../domain/formatters.ts';
 import { Money } from '../Money.tsx';
 import { ChartTooltip } from './ChartTooltip.tsx';
+import { useChartSize } from './useChartSize.ts';
 import { CHART, formatAxis, formatDayMonth, niceMax, percentOf } from './chartUtils.ts';
 
-const W = 360;
-const H = 250;
-const PL = 78;
-const PR = 10;
-const PT = 16;
-const PB = 34;
-const IW = W - PL - PR;
-const IH = H - PT - PB;
+const PAD_LEFT = 78;
+const PAD_RIGHT = 10;
+const PAD_TOP = 16;
+const PAD_BOTTOM = 34;
 
 /** Curva de gasto acumulado real vs. ritmo ideal, con tooltip por puntero, tacto y teclado. */
 export function CumulativePacingChart({ series, privacy }: { series: DailyCumulativeSeries; privacy: boolean }) {
+  const { containerRef, width, height } = useChartSize(640, 210);
   const [active, setActive] = useState<number | null>(null);
   const { points, daysInMonth: dm } = series;
+  const plotWidth = Math.max(120, width - PAD_LEFT - PAD_RIGHT);
+  const plotHeight = Math.max(80, height - PAD_TOP - PAD_BOTTOM);
   const lastPoint = points[points.length - 1];
   const max = niceMax(Math.max(series.availableBudgetPool, lastPoint ? lastPoint.cumulativeExpense : 0, 1));
-  const x = (day: number) => PL + (dm > 1 ? ((day - 1) / (dm - 1)) * IW : 0);
-  const y = (value: number) => PT + IH - (Math.max(0, value) / max) * IH;
+  const x = (day: number) => PAD_LEFT + (dm > 1 ? ((day - 1) / (dm - 1)) * plotWidth : 0);
+  const y = (value: number) => PAD_TOP + plotHeight - (Math.max(0, value) / max) * plotHeight;
 
   const visible = points.filter((p) => !p.isFuture);
   const line = visible.map((p, index) => (index === 0 ? 'M ' : 'L ') + x(p.day) + ' ' + y(p.cumulativeExpense)).join(' ');
@@ -33,8 +33,8 @@ export function CumulativePacingChart({ series, privacy }: { series: DailyCumula
   const ideal = points.map((p, index) => (index === 0 ? 'M ' : 'L ') + x(p.day) + ' ' + y(p.idealCumulativeExpense)).join(' ');
 
   const activePoint = active !== null ? points[active] : null;
-  const activePct = activePoint ? percentOf(x(activePoint.day), W) : 0;
-  const activeYPct = activePoint ? (y(activePoint.cumulativeExpense) / H) * 100 : 0;
+  const activePct = activePoint ? percentOf(x(activePoint.day), width) : 0;
+  const activeYPct = activePoint ? (y(activePoint.cumulativeExpense) / height) * 100 : 0;
 
   const gridValues = [0, 0.25, 0.5, 0.75, 1];
   const xTicks = [...new Set([1, Math.round(dm * 0.25), Math.round(dm * 0.5), Math.round(dm * 0.75), dm])];
@@ -55,11 +55,10 @@ export function CumulativePacingChart({ series, privacy }: { series: DailyCumula
         <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full border-t border-dashed border-[var(--ink-muted)]" aria-hidden="true" /> Ritmo ideal</span>
       </div>
 
-      <div className="relative">
+      <div className="relative" ref={containerRef}>
         <svg
-          viewBox={'0 0 ' + W + ' ' + H}
-          preserveAspectRatio="none"
-          className="h-52 w-full sm:h-64"
+          viewBox={'0 0 ' + width + ' ' + height}
+          className="block w-full h-[210px]"
           role="img"
           tabIndex={0}
           aria-label={'Curva de gasto acumulado del mes. Total ' + formatGuarani(series.totalExpense, { privacy }) + ', presupuesto ' + formatGuarani(series.availableBudgetPool, { privacy }) + '. Usá flechas para recorrer los días.'}
@@ -82,8 +81,8 @@ export function CumulativePacingChart({ series, privacy }: { series: DailyCumula
             const value = max * ratio;
             return (
               <g key={ratio}>
-                <line x1={PL} x2={W - PR} y1={y(value)} y2={y(value)} stroke={CHART.grid} strokeWidth={1} />
-                <text x={PL - 8} y={y(value) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(value, privacy)}</text>
+                <line x1={PAD_LEFT} x2={PAD_LEFT + plotWidth} y1={y(value)} y2={y(value)} stroke={CHART.grid} strokeWidth={1} />
+                <text x={PAD_LEFT - 8} y={y(value) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(value, privacy)}</text>
               </g>
             );
           })}
@@ -95,24 +94,24 @@ export function CumulativePacingChart({ series, privacy }: { series: DailyCumula
 
           {activePoint ? (
             <g>
-              <line x1={x(activePoint.day)} x2={x(activePoint.day)} y1={PT} y2={PT + IH} stroke="var(--border-strong)" strokeWidth={1} strokeDasharray="3 3" />
+              <line x1={x(activePoint.day)} x2={x(activePoint.day)} y1={PAD_TOP} y2={PAD_TOP + plotHeight} stroke="var(--border-strong)" strokeWidth={1} strokeDasharray="3 3" />
               <circle cx={x(activePoint.day)} cy={y(activePoint.cumulativeExpense)} r={4} fill={CHART.ink} stroke={CHART.accent} strokeWidth={2} />
             </g>
           ) : null}
 
           {xTicks.map((day) => (
-            <text key={day} x={x(day)} y={H - 12} textAnchor="middle" fontSize={14} fill={CHART.axis} className="tabular">{day}</text>
+            <text key={day} x={x(day)} y={height - 12} textAnchor="middle" fontSize={14} fill={CHART.axis} className="tabular">{day}</text>
           ))}
 
           {points.map((point, index) => {
-            const width = IW / dm;
+            const hitWidth = plotWidth / dm;
             return (
               <rect
                 key={point.dateIso}
-                x={PL + index * width}
-                y={PT}
-                width={width}
-                height={IH}
+                x={PAD_LEFT + index * hitWidth}
+                y={PAD_TOP}
+                width={hitWidth}
+                height={plotHeight}
                 fill="transparent"
                 className="cursor-crosshair"
                 onMouseEnter={() => setActive(index)}
