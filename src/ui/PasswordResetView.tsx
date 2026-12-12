@@ -51,7 +51,7 @@ export function PasswordResetView({ auth, onSuccess, onCancel }: {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-6">
-      <header className="flex items-center justify-between gap-3">
+      <header className="enter flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <img src="/logo.jpg" alt="" width="40" height="40" className="size-10 rounded-md border border-[var(--border-hairline)] object-cover" translate="no" />
           <span className="truncate text-sm font-semibold tracking-tight" translate="no">weno vank</span>
@@ -59,7 +59,7 @@ export function PasswordResetView({ auth, onSuccess, onCancel }: {
         <ThemeToggle />
       </header>
 
-      <section aria-labelledby="reset-title" className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+      <section aria-labelledby="reset-title" className="card enter p-5">
         <div className="mb-5 flex items-start gap-2.5">
           <KeyRound size={20} className="mt-0.5 shrink-0 text-[var(--ink-secondary)]" aria-hidden="true" />
           <div>
@@ -68,7 +68,7 @@ export function PasswordResetView({ auth, onSuccess, onCancel }: {
           </div>
         </div>
 
-        {formError ? <p role="alert" className="mb-4 rounded-md border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{formError}</p> : null}
+        {formError ? <p role="alert" className="badge badge-negative mb-4 rounded-xl px-3 py-2" style={{ whiteSpace: 'normal' }}>{formError}</p> : null}
 
         <form noValidate onSubmit={onSubmit} aria-labelledby="reset-title" className="flex flex-col gap-4">
           <PasswordField

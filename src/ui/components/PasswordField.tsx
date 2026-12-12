@@ -55,7 +55,7 @@ export function PasswordField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'touch min-h-[48px] w-full rounded-md border bg-[var(--bg-elevated)] py-2 pl-3 pr-12 text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]',
+            'touch min-h-[48px] w-full rounded-lg border bg-[var(--bg-elevated)] py-2 pl-3 pr-12 text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-secondary)] focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40',
             error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]',
             disabled ? 'opacity-60' : '',
           )}

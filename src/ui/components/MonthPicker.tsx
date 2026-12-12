@@ -23,7 +23,7 @@ export function MonthPicker({ month, onChange, className }: {
   }, [month]);
 
   return (
-    <div className={cn('relative inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-[var(--ink-primary)] focus-within:border-[var(--border-strong)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--bg-canvas)]', className)}>
+    <div className={cn('relative inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-[var(--ink-primary)] shadow-[var(--shadow-card)] transition-colors focus-within:border-[var(--border-strong)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]/40', className)}>
       <CalendarDays size={16} aria-hidden="true" />
       <span aria-hidden="true" className="num whitespace-nowrap text-sm">{formatMonthYearPY(normalizeMonth(month))}</span>
       <ChevronDown size={14} aria-hidden="true" className="text-[var(--ink-muted)]" />

@@ -64,7 +64,10 @@ async function bootstrap() {
       requestPasswordReset: authRepository.requestPasswordReset,
       updateRecoveredPassword: authRepository.updateRecoveredPassword,
       signOut: authRepository.signOut,
-      async getSession() { const s = await authRepository.getSession(); return { userId: s?.user?.id ?? null }; },
+      async getSession() {
+        try { const s = await authRepository.getSession(); return { userId: s?.user?.id ?? null }; }
+        catch { return { userId: null }; } // Supabase inaccesible: mostramos el acceso en vez de colgar.
+      },
       onAuthStateChange(cb: (userId: string | null, event: string) => void) {
         return authRepository.onAuthStateChange((session, event) => cb(session?.user?.id ?? null, event));
       },

@@ -31,7 +31,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
         <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
           <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
             <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="var(--border-hairline)" strokeWidth={STROKE} />
-            <text x={CENTER} y={CENTER} textAnchor="middle" fontSize={16} fill="var(--ink-muted)">Sin gastos</text>
+            <text x={CENTER} y={CENTER} textAnchor="middle" fontSize={13} fill="var(--ink-muted)">Sin gastos</text>
           </svg>
         </div>
         <p className="text-sm text-[var(--ink-secondary)]">No hay gastos registrados en este período.</p>
@@ -43,7 +43,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
       <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
         <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
-          <g transform="rotate(-90 90 90)">
+          <g transform={'rotate(-90 ' + CENTER + ' ' + CENTER + ')'}>
             {items.map((item, index) => {
               const dash = (item.percentage / 100) * CIRC;
               const gap = dash > 4 ? 2.5 : 0;
@@ -73,8 +73,8 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
               );
             })}
           </g>
-          <text x={CENTER} y={CENTER - 6} textAnchor="middle" fontSize={16} fill="var(--ink-secondary)">Total gastos</text>
-          <text x={CENTER} y={CENTER + 16} textAnchor="middle" fontSize={18} fontWeight={600} fill="var(--ink-primary)" className="tabular">{formatGuarani(total, { privacy })}</text>
+          <text x={CENTER} y={CENTER - 7} textAnchor="middle" fontSize={13} fill="var(--ink-secondary)">Total gastos</text>
+          <text x={CENTER} y={CENTER + 15} textAnchor="middle" fontSize={(() => { const label = formatGuarani(total, { privacy }); return label.length > 13 ? 11 : label.length > 10 ? 13 : 16; })()} fontWeight={600} fill="var(--ink-primary)" className="tabular">{formatGuarani(total, { privacy })}</text>
         </svg>
       </div>
 

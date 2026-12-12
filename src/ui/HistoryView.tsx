@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Filter, Pencil, Search, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Filter, Pencil, Search, X } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Card } from './components/Card.tsx';
 import { Button } from './components/Button.tsx';
@@ -106,19 +106,19 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Historial</h1>
-          <p className="num text-sm text-[var(--ink-secondary)]">{monthTxs.length} movimientos en {formatMonthYearPY(month)} · mostrando {filtered.length}</p>
+      <header className="enter flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Historial</h1>
+          <p className="num mt-1 text-sm text-[var(--ink-secondary)]">{monthTxs.length} movimientos en {formatMonthYearPY(month)} · mostrando {filtered.length}</p>
         </div>
-        <div className="num flex items-center gap-3 text-xs">
-          <span className="text-[var(--semantic-positive)]">+<Money amount={filteredIncome} masked={privacy} /></span>
-          <span className="text-[var(--semantic-negative)]">−<Money amount={filteredExpense} masked={privacy} /></span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="badge badge-positive"><ArrowUpRight size={13} aria-hidden="true" /><span className="num"><Money amount={filteredIncome} masked={privacy} /></span></span>
+          <span className="badge badge-negative"><ArrowDownRight size={13} aria-hidden="true" /><span className="num"><Money amount={filteredExpense} masked={privacy} /></span></span>
         </div>
       </header>
 
       {editing ? (
-        <Card ariaLabel={'Editar ' + (editing.note || TYPE_LABELS[editing.type])} className="border-[var(--border-strong)]">
+        <Card ariaLabel={'Editar ' + (editing.note || TYPE_LABELS[editing.type])} className="enter border-[var(--border-strong)]">
           <form
             aria-labelledby="history-edit-title"
             noValidate
@@ -126,7 +126,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 id="history-edit-title" className="flex items-center gap-2 font-semibold"><Pencil size={16} aria-hidden="true" /> Editar movimiento</h2>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Cancelar edición" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Cancelar edición" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"><X size={18} aria-hidden="true" /></button>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <TextField label="Importe (₲)" value={editAmount} onChange={setEditAmount} inputMode="decimal" error={editError ?? undefined} />
@@ -141,7 +141,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
         </Card>
       ) : null}
 
-      <Card ariaLabel="Filtros del historial" as="search">
+      <Card ariaLabel="Filtros del historial" as="search" className="enter-1">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold"><Filter size={16} aria-hidden="true" /> Filtros</h2>
           {hasFilters ? <Button variant="ghost" size="sm" onClick={clearFilters}><X size={15} aria-hidden="true" /> Limpiar</Button> : null}
@@ -150,7 +150,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="flex items-center gap-1.5 text-[var(--ink-secondary)]"><Search size={15} aria-hidden="true" /> Buscar</span>
             <input id="history-search" type="search" name="q" value={fSearch} onChange={(e) => setFSearch(e.target.value)} placeholder="Nota, etiqueta, billetera…" enterKeyHint="search"
-              className="touch min-h-[48px] rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]" />
+              className="touch min-h-[48px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-secondary)] focus:border-[var(--border-strong)]" />
           </label>
           <SelectField label="Billetera" value={fAccount} onChange={setFAccount} options={[{ value: '', label: 'Todas' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))]} />
           <SelectField label="Categoría" value={fCategory} onChange={setFCategory} options={[{ value: '', label: 'Todas' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
@@ -159,7 +159,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
         </div>
       </Card>
 
-      <Card ariaLabel="Movimientos del mes">
+      <Card ariaLabel="Movimientos del mes" className="enter-2">
         <TransactionsTable transactions={filtered} accounts={snapshot.accounts} categories={snapshot.categories} privacy={privacy}
           onEdit={startEdit} onDelete={(t) => { setDeleteError(null); setDeleteTarget(t); }} ariaLabel="Movimientos del mes" emptyLabel="Sin movimientos con estos filtros." />
       </Card>

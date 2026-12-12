@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowDownLeft, ArrowUpRight, Banknote, CalendarCheck, Flame, Landmark, Pencil, PiggyBank, Plus,
-  ShieldCheck, Sparkles, Star, Target, TrendingUp, Trash2, Users, Wallet, Zap,
+  ArrowDownLeft, ArrowUpRight, Banknote, CalendarCheck, Landmark, Pencil, PiggyBank, Plus,
+  ShieldCheck, Sparkles, Star, Target, TrendingUp, Trash2,
 } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { formatDatePY, formatPercent, todayAsuncionIso } from '../domain/formatters.ts';
@@ -33,11 +33,11 @@ const PACING: Record<PacingStatus, { label: string; color: string; dot: string }
   over: { label: 'Excedido', color: 'text-[var(--semantic-negative)]', dot: 'bg-[var(--semantic-negative)]' },
 };
 
-/** Indicador cromático mínimo por tipo de billetera. */
-function walletDot(kind: AccountKind): string {
-  if (kind === 'savings') return 'bg-[var(--semantic-positive)]';
-  if (kind === 'cash') return 'bg-[var(--semantic-warning)]';
-  return 'bg-[var(--ink-muted)]';
+/** Tile tonal por tipo de billetera. */
+function walletTileTone(kind: AccountKind): string {
+  if (kind === 'savings') return 'bg-[var(--tone-positive-soft)] text-[var(--semantic-positive)]';
+  if (kind === 'cash') return 'bg-[var(--tone-warning-soft)] text-[var(--semantic-warning)]';
+  return 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)]';
 }
 
 export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalytics, onOpenHistory }: {
@@ -98,11 +98,11 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
     : series.elapsedDays >= series.daysInMonth
       ? 'Mes cerrado · ' + series.daysInMonth + ' días'
       : 'Día ' + series.elapsedDays + ' de ' + series.daysInMonth + ' · ' + remainingDays + (remainingDays === 1 ? ' día' : ' días') + ' por delante';
-  const breakdown: Array<{ label: string; value: number; tone?: string; signed?: boolean }> = [
-    { label: 'Ingresos', value: metrics.monthIncome, tone: 'text-[var(--semantic-positive)]' },
-    { label: 'Sobrante del mes anterior', value: metrics.carryoverPreviousMonths, signed: true },
-    { label: 'Gastos', value: metrics.monthExpenses, tone: 'text-[var(--semantic-negative)]' },
-    { label: 'Ahorro', value: metrics.monthSavings },
+  const breakdown: Array<{ label: string; value: number; swatch: string; signed?: boolean }> = [
+    { label: 'Ingresos', value: metrics.monthIncome, swatch: 'var(--semantic-positive)' },
+    { label: 'Sobrante anterior', value: metrics.carryoverPreviousMonths, swatch: 'var(--chart-5)', signed: true },
+    { label: 'Gastos', value: metrics.monthExpenses, swatch: 'var(--semantic-negative)' },
+    { label: 'Ahorro', value: metrics.monthSavings, swatch: 'var(--chart-3)' },
   ];
 
   const deleteGoal = deleteTarget?.kind === 'goal' ? deleteTarget.item : null;
@@ -176,90 +176,90 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
 
   return (
     <div className="flex flex-col gap-4">
-      {/* ---- cabecera de banca privada ---- */}
-      <header className="border-b border-[var(--border-hairline)] pb-4">
+      {/* ---- hero financiero ---- */}
+      <header className="enter border-b border-[var(--border-hairline)] pb-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--ink-muted)]">Resumen del mes</h1>
-            <p className="mt-1 text-xs text-[var(--ink-secondary)]">Saldo disponible real</p>
-            <p className="num mt-0.5 text-[32px] font-semibold leading-none tracking-tight sm:text-[36px]"><Money amount={metrics.availableBudget} masked={privacy} /></p>
-            <p className="num mt-2 text-xs text-[var(--ink-muted)]">Después de fijos: <Money amount={metrics.availableAfterPendingRecurring} masked={privacy} /> · {paceLine}</p>
+            <h1 className="stat-label">Resumen del mes · saldo disponible real</h1>
+            <p className="num mt-2 text-[clamp(34px,5vw,44px)] font-semibold leading-none tracking-tight"><Money amount={metrics.availableBudget} masked={privacy} /></p>
+            <p className="num mt-2.5 text-xs text-[var(--ink-muted)]">Después de fijos: <Money amount={metrics.availableAfterPendingRecurring} masked={privacy} /> · {paceLine}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={'inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 text-xs font-medium ' + pacing.color}>
+            <span className={'inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium ' + pacing.color}>
               <span className={'size-1.5 rounded-full ' + pacing.dot} aria-hidden="true" />{pacing.label}
             </span>
             <a
               href={buildViewHref('analytics', month)}
               onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onOpenAnalytics(); }}
-              className="touch inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"
+              className="touch inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 text-sm link-quiet transition-colors hover:bg-[var(--bg-elevated)]"
             >
               <TrendingUp size={16} aria-hidden="true" /> Ver análisis
             </a>
           </div>
         </div>
 
-        <dl className="num mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-          {breakdown.map((item, index) => (
-            <div key={item.label} className="inline-flex items-baseline gap-1.5">
-              {index > 0 ? <span aria-hidden="true" className="pr-0.5 text-[var(--ink-muted)]">·</span> : null}
-              <dt className="text-xs text-[var(--ink-secondary)]">{item.label}</dt>
-              <dd className={item.tone ?? 'text-[var(--ink-primary)]'}><Money amount={item.value} masked={privacy} signed={item.signed} /></dd>
+        <dl className="num mt-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          {breakdown.map((item) => (
+            <div key={item.label} className="flex flex-col gap-0.5 border-l-2 pl-2.5" style={{ borderColor: item.swatch }}>
+              <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">{item.label}</dt>
+              <dd className="text-sm font-semibold"><Money amount={item.value} masked={privacy} signed={item.signed} /></dd>
             </div>
           ))}
         </dl>
       </header>
 
-      {actionError ? <p role="alert" className="rounded-md border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{actionError}</p> : null}
+      {actionError ? <p role="alert" className="badge badge-negative rounded-xl p-3 text-sm" style={{ whiteSpace: 'normal' }}>{actionError}</p> : null}
 
-      {/* ---- ritmo de gasto + meta ---- */}
+      {/* ---- ritmo de gasto + metas ---- */}
       <div className="grid gap-4 2xl:grid-cols-12">
-        <Card ariaLabel="Ritmo de gasto del mes" className="2xl:col-span-8">
+        <Card ariaLabel="Ritmo de gasto del mes" className="enter-1 2xl:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Ritmo de gasto</h2>
-            <span className="num text-xs text-[var(--ink-secondary)]">Disponible por día <span className="font-medium text-[var(--ink-primary)]"><Money amount={metrics.dailyAllowance} masked={privacy} /></span></span>
+            <span className="num text-xs text-[var(--ink-secondary)]">Disponible por día <span className="font-semibold text-[var(--ink-primary)]"><Money amount={metrics.dailyAllowance} masked={privacy} /></span></span>
           </div>
           <CumulativePacingChart series={series} privacy={privacy} />
         </Card>
 
-        <Card ariaLabel="Metas de ahorro activas" className="flex flex-col sm:max-[1535px]:grid sm:max-[1535px]:grid-cols-2 sm:max-[1535px]:items-start sm:max-[1535px]:gap-4 2xl:col-span-4">
+        <Card ariaLabel="Metas de ahorro activas" className="enter-2 flex flex-col sm:max-[1535px]:grid sm:max-[1535px]:grid-cols-2 sm:max-[1535px]:items-start sm:max-[1535px]:gap-4 2xl:col-span-4">
           <div className="flex items-center justify-between gap-2 sm:max-[1535px]:col-span-2">
-            <h2 className="flex items-center gap-2 font-semibold"><Target size={17} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Metas</h2>
+            <h2 className="flex items-center gap-2 font-semibold"><Target size={17} aria-hidden="true" className="text-[var(--semantic-positive)]" /> Metas</h2>
             <Button variant="ghost" size="sm" onClick={() => setGoalEditor({ open: true, goal: null })} aria-label="Nueva meta">
               <Plus size={16} aria-hidden="true" /> <span className="hidden sm:inline">Nueva meta</span>
             </Button>
           </div>
 
           {activeGoals.length === 0 ? (
-            <div className="mt-3 rounded-md border border-dashed border-[var(--border-hairline)] p-4 text-center sm:max-[1535px]:col-span-2">
+            <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed border-[var(--border-hairline)] p-5 text-center sm:max-[1535px]:col-span-2">
+              <PiggyBank size={26} aria-hidden="true" className="text-[var(--ink-muted)]" />
               <p className="text-sm text-[var(--ink-secondary)]">Todavía no tenés una meta activa.</p>
-              <Button variant="secondary" size="sm" className="mt-2" onClick={() => setGoalEditor({ open: true, goal: null })}>
-                <Plus size={16} aria-hidden="true" /> Crear meta
+              <Button variant="secondary" size="sm" className="mt-1" onClick={() => setGoalEditor({ open: true, goal: null })}>
+                <Plus size={16} aria-hidden="true" /> Crear la primera
               </Button>
             </div>
           ) : (
-            <ul className="mt-3 flex flex-col gap-2 sm:max-[1535px]:mt-0">
+            <ul className="mt-3 flex flex-col gap-2.5 sm:max-[1535px]:mt-0">
               {activeGoals.map((goal) => {
                 const progress = computeGoalProgress(goal, snapshot.transactions);
                 return (
-                  <li key={goal.id} className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3">
+                  <li key={goal.id} className="card-hover rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate font-medium" title={goal.title}>{goal.title}</p>
-                        <p className="text-xs text-[var(--ink-muted)]">
-                          {goal.is_primary ? 'Meta principal' : 'Meta activa'}{goal.target_date ? ' · ' + formatDatePY(goal.target_date) : ''}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate font-medium" title={goal.title}>{goal.title}</p>
+                          {goal.is_primary ? <span className="badge badge-positive shrink-0 px-1.5 py-0 text-[10px]">Principal</span> : null}
+                        </div>
+                        <p className="text-xs text-[var(--ink-muted)]">{goal.target_date ? formatDatePY(goal.target_date) : 'Sin fecha límite'}</p>
                       </div>
-                      <span className="num shrink-0 whitespace-nowrap text-sm text-[var(--ink-secondary)]">{formatPercent(progress.ratio * 100, { decimals: 0 })}</span>
+                      <span className="num shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--semantic-positive)]">{formatPercent(progress.ratio * 100, { decimals: 0 })}</span>
                     </div>
-                    <p className="num mt-1 text-sm text-[var(--ink-secondary)]">
-                      <Money amount={progress.saved} masked={privacy} /> <span className="text-[var(--ink-muted)]">/</span> <Money amount={progress.target} masked={privacy} />
+                    <p className="num mt-1.5 text-sm text-[var(--ink-secondary)]">
+                      <Money amount={progress.saved} masked={privacy} className="font-semibold text-[var(--ink-primary)]" /> <span className="text-[var(--ink-muted)]">/</span> <Money amount={progress.target} masked={privacy} />
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]" role="progressbar" aria-valuenow={Math.round(progress.ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={'Progreso de ' + goal.title}>
-                      <div className="h-full rounded-full bg-[var(--ink-primary)] transition-[width]" style={{ width: (progress.ratio * 100).toFixed(1) + '%' }} />
+                    <div className="progress mt-2" role="progressbar" aria-valuenow={Math.round(progress.ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={'Progreso de ' + goal.title}>
+                      <i className="bg-[var(--semantic-positive)] transition-[width]" style={{ width: (progress.ratio * 100).toFixed(1) + '%' }} />
                     </div>
                     <p className="num mt-2 text-xs text-[var(--ink-muted)]">Faltan <Money amount={progress.remaining} masked={privacy} /></p>
-                    <div className="mt-2 flex flex-wrap gap-1">
+                    <div className="mt-2.5 flex flex-wrap gap-1">
                       <Button variant="ghost" size="sm" onClick={() => setGoalEditor({ open: true, goal })} aria-label={'Editar meta ' + goal.title}>
                         <Pencil size={15} aria-hidden="true" /> Editar
                       </Button>
@@ -290,18 +290,19 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
         </Card>
       </div>
 
-      {/* ---- billeteras en tira ---- */}
-      <Card ariaLabel="Billeteras">
+      {/* ---- billeteras ---- */}
+      <Card ariaLabel="Billeteras" className="enter-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold"><Wallet size={17} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Billeteras</h2>
+          <h2 className="font-semibold">Billeteras</h2>
           <Button variant="ghost" size="sm" onClick={onOpenTransaction}><ArrowUpRight size={16} aria-hidden="true" /> Transferir</Button>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {balances.map((b) => (
-            <div key={b.accountId} className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className={'size-1.5 shrink-0 rounded-full opacity-70 ' + walletDot(b.kind)} aria-hidden="true" />
-                {b.kind === 'savings' ? <PiggyBank size={15} aria-hidden="true" /> : b.kind === 'cash' ? <Banknote size={15} aria-hidden="true" /> : <Landmark size={15} aria-hidden="true" />}
+            <div key={b.accountId} className="card-hover flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className={'grid size-8 shrink-0 place-items-center rounded-lg ' + walletTileTone(b.kind)}>
+                  {b.kind === 'savings' ? <PiggyBank size={15} aria-hidden="true" /> : b.kind === 'cash' ? <Banknote size={15} aria-hidden="true" /> : <Landmark size={15} aria-hidden="true" />}
+                </span>
                 <span className="truncate text-sm text-[var(--ink-secondary)]">{b.name}</span>
               </span>
               <span className="num shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums"><Money amount={b.balance} masked={privacy} /></span>
@@ -312,8 +313,8 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
 
       {/* ---- acciones, hormiga y por cobrar ---- */}
       <div className="grid gap-4 xl:grid-cols-12">
-        <Card ariaLabel="Acciones rápidas" className="xl:col-span-4">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold"><Zap size={17} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Acciones rápidas</h2>
+        <Card ariaLabel="Acciones rápidas" className="enter-1 xl:col-span-4">
+          <h2 className="mb-3 font-semibold">Acciones rápidas</h2>
           <div className="flex flex-col gap-2">
             <Button variant="primary" disabled={monthlySalaryDone || !bankAccount || !incomeCategory} onClick={() => void registerSalary()}>
               <ArrowDownLeft size={18} aria-hidden="true" /> Registrar sueldo
@@ -327,34 +328,34 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
           </div>
         </Card>
 
-        <Card ariaLabel="Gastos hormiga del mes" className="xl:col-span-4">
+        <Card ariaLabel="Gastos hormiga del mes" className="enter-2 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-semibold"><Flame size={17} aria-hidden="true" className="text-[var(--semantic-warning)]" /> Gastos hormiga</h2>
-            <span className="num rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--semantic-warning)]">{metrics.antExpensesCount} movimientos</span>
+            <h2 className="font-semibold">Gastos hormiga</h2>
+            <span className="badge badge-warning">{metrics.antExpensesCount} movimientos</span>
           </div>
-          <p className="num mt-2 text-2xl font-semibold tracking-tight"><Money amount={metrics.antExpensesTotal} masked={privacy} /></p>
-          <p className="num text-xs text-[var(--ink-secondary)]">{formatPercent((metrics.monthExpenses > 0 ? metrics.antExpensesTotal / metrics.monthExpenses : 0) * 100, { decimals: 0 })} del gasto · menores a <Money amount={snapshot.profile.ant_expense_threshold} masked={privacy} /></p>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-            <div className="h-full rounded-full bg-[var(--semantic-warning)]" style={{ width: (metrics.monthExpenses > 0 ? (metrics.antExpensesTotal / metrics.monthExpenses) * 100 : 0).toFixed(1) + '%' }} />
+          <p className="num mt-2 text-[28px] font-semibold leading-none tracking-tight"><Money amount={metrics.antExpensesTotal} masked={privacy} /></p>
+          <p className="num mt-1 text-xs text-[var(--ink-secondary)]">{formatPercent((metrics.monthExpenses > 0 ? metrics.antExpensesTotal / metrics.monthExpenses : 0) * 100, { decimals: 0 })} del gasto · menores a <Money amount={snapshot.profile.ant_expense_threshold} masked={privacy} /></p>
+          <div className="progress mt-3">
+            <i className="bg-[var(--semantic-warning)]" style={{ width: (metrics.monthExpenses > 0 ? (metrics.antExpensesTotal / metrics.monthExpenses) * 100 : 0).toFixed(1) + '%' }} />
           </div>
           <a
             href={buildViewHref('analytics', month)}
             onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onOpenAnalytics(); }}
-            className="touch mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="touch mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm link-quiet"
           >
             Ver detalle de hormiga <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </Card>
 
-        <Card ariaLabel="Por cobrar" className="xl:col-span-4">
+        <Card ariaLabel="Por cobrar" className="enter-2 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-semibold"><Users size={17} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Por cobrar</h2>
-            <span className="num text-sm text-[var(--ink-secondary)]"><Money amount={metrics.pendingReceivablesTotal} masked={privacy} /></span>
+            <h2 className="font-semibold">Por cobrar</h2>
+            <span className="num text-sm font-semibold"><Money amount={metrics.pendingReceivablesTotal} masked={privacy} /></span>
           </div>
           {pendingReceivables.length === 0 ? <p className="mt-2 text-sm text-[var(--ink-secondary)]">Sin reembolsos pendientes.</p> : (
             <ul className="mt-2 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
               {pendingReceivables.map((r) => (
-                <li key={r.id} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <li key={r.id} className="flex flex-col gap-2 py-2.5 transition-colors first:pt-3 hover:bg-[var(--bg-elevated)]/40 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0"><p className="truncate font-medium">{r.debtor_name}</p><p className="truncate text-xs text-[var(--ink-muted)]">{r.description}</p></div>
                   <div className="flex flex-wrap items-center gap-1 sm:justify-end">
                     <span className="num mr-1 font-semibold"><Money amount={r.amount} masked={privacy} /></span>
@@ -370,9 +371,9 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
       </div>
 
       {/* ---- gastos fijos ---- */}
-      <Card ariaLabel="Gastos fijos del mes">
+      <Card ariaLabel="Gastos fijos del mes" className="enter-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold"><CalendarCheck size={17} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Gastos fijos</h2>
+          <h2 className="font-semibold">Gastos fijos</h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className="num text-xs text-[var(--ink-secondary)]"><Money amount={metrics.pendingRecurringTotal} masked={privacy} /> · {pendingRecurringCount} pendientes</span>
             <Button size="sm" variant="ghost" onClick={() => setRecurringEditor({ open: true, recurring: null })} aria-label="Nuevo gasto fijo">
@@ -385,11 +386,11 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
             {recurringThisMonth.map((rec) => {
               const paid = paidRecurring.has(rec.id);
               return (
-                <li key={rec.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <li key={rec.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 transition-colors hover:bg-[var(--bg-elevated)]/40">
                   <div className="min-w-0"><p className="truncate font-medium">{rec.title}</p><p className="num text-xs text-[var(--ink-muted)]">Día {rec.due_day} · <Money amount={rec.amount} masked={privacy} /></p></div>
                   <div className="flex shrink-0 flex-wrap items-center gap-1">
-                    <span className={'inline-flex items-center gap-1.5 text-xs ' + (paid ? 'text-[var(--ink-muted)]' : 'text-[var(--semantic-warning)]')}>
-                      <span className={'size-1.5 rounded-full ' + (paid ? 'bg-[var(--ink-muted)]' : 'bg-[var(--semantic-warning)]')} aria-hidden="true" />
+                    <span className={'badge ' + (paid ? 'badge-positive' : 'badge-warning')}>
+                      <span className={'size-1.5 rounded-full ' + (paid ? 'bg-[var(--semantic-positive)]' : 'bg-[var(--semantic-warning)]')} aria-hidden="true" />
                       {paid ? 'Pagado' : 'Pendiente'}
                     </span>
                     {!paid ? <Button size="sm" variant="ghost" onClick={() => void markPaid(rec)}><ShieldCheck size={16} aria-hidden="true" /> Pagado</Button> : null}
@@ -404,13 +405,13 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
       </Card>
 
       {/* ---- últimos movimientos ---- */}
-      <Card ariaLabel="Últimos movimientos">
+      <Card ariaLabel="Últimos movimientos" className="enter-2">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Últimos movimientos</h2>
           <a
             href={buildViewHref('history', month)}
             onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onOpenHistory(); }}
-            className="touch inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-3 text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"
+            className="touch inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 text-sm link-quiet transition-colors hover:bg-[var(--bg-elevated)]"
           >
             Ver historial <ArrowUpRight size={15} aria-hidden="true" />
           </a>

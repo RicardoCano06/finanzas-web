@@ -160,9 +160,9 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Ajustes</h1>
-        <p className="text-sm text-[var(--ink-secondary)]">Billeteras, categorías, atajos, seguridad y respaldo.</p>
+      <header className="enter">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Ajustes</h1>
+        <p className="mt-1 text-sm text-[var(--ink-secondary)]">Billeteras, categorías, atajos, seguridad y respaldo.</p>
       </header>
 
       {/* Perfil / reglas */}
@@ -177,8 +177,8 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
             <TextField label="Inicio de seguimiento" type="date" value={startMonth} onChange={setStartMonth} />
           </div>
           <Button type="submit" variant="primary" className="mt-3" disabled={savingPreferences}>{savingPreferences ? 'Guardando…' : 'Guardar preferencias'}</Button>
-          {msg ? <p role="status" className="mt-2 text-sm text-[var(--semantic-positive)]">{msg}</p> : null}
-          {profileError ? <p role="alert" className="mt-2 text-sm text-[var(--semantic-negative)]">{profileError}</p> : null}
+          {msg ? <p role="status" className="badge badge-positive mt-2">{msg}</p> : null}
+          {profileError ? <p role="alert" className="badge badge-negative mt-2 rounded-xl px-3 py-2" style={{ whiteSpace: 'normal' }}>{profileError}</p> : null}
         </form>
       </Card>
 
@@ -206,7 +206,7 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
             </div>
           </form>
         )}
-        {pinMsg ? <p role="status" className="mt-2 text-sm text-[var(--ink-secondary)]">{pinMsg}</p> : null}
+        {pinMsg ? <p role="status" className="chip mt-2">{pinMsg}</p> : null}
       </Card>
 
       {/* Billeteras */}

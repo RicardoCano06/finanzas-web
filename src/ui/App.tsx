@@ -180,6 +180,12 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
     await reload();
   }
 
+  // Cada cambio de vista arranca desde arriba: el scroll no debe heredarse
+  // de la vista anterior (SPA: el contenido se intercambia en el mismo main).
+  useEffect(() => {
+    (document.scrollingElement ?? document.documentElement).scrollTo(0, 0);
+  }, [view]);
+
   // ---- vista y mes reflejados en la URL (sin datos personales) ----
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -257,26 +263,35 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
     <FinanceProvider value={financeValue}>
       <a href="#contenido" className="skip-link">Saltar al contenido</a>
 
-      <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+      <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
         {/* ---- barra lateral escritorio ---- */}
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-4 lg:flex">
-          <div className="flex items-center gap-2 px-2 py-1">
-            <img src="/logo.jpg" alt="" width="36" height="36" className="size-9 rounded-md object-cover" translate="no" />
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-5 lg:flex">
+          <div className="flex items-center gap-2.5 px-2">
+            <img src="/logo.jpg" alt="" width="36" height="36" className="size-9 rounded-lg border border-[var(--border-hairline)] object-cover" translate="no" />
             <span className="text-sm font-semibold tracking-tight" translate="no">weno vank</span>
             <div className="ml-auto"><ThemeToggle /></div>
           </div>
 
-          <nav aria-label="Navegación principal" className="flex flex-col gap-1">
-            <SideNavItem icon={<LayoutDashboard size={18} aria-hidden="true" />} label="Inicio" active={view === 'dashboard'} href={buildViewHref('dashboard', safeMonth)} onClick={() => setView('dashboard')} />
-            <SideNavItem icon={<BarChart3 size={18} aria-hidden="true" />} label="Análisis" active={view === 'analytics'} href={buildViewHref('analytics', safeMonth)} onClick={() => setView('analytics')} />
-            <SideNavItem icon={<HistoryIcon size={18} aria-hidden="true" />} label="Historial" active={view === 'history'} href={buildViewHref('history', safeMonth)} onClick={() => setView('history')} />
-            <SideNavItem icon={<FileText size={18} aria-hidden="true" />} label="Comprobantes" active={view === 'documents'} href={buildViewHref('documents', safeMonth)} onClick={() => setView('documents')} />
-            <SideNavItem icon={<Settings size={18} aria-hidden="true" />} label="Ajustes" active={view === 'settings'} href={buildViewHref('settings', safeMonth)} onClick={() => setView('settings')} />
+          <nav aria-label="Navegación principal" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <p className="stat-label px-2.5 pb-1">Panel</p>
+              <SideNavItem icon={<LayoutDashboard size={18} aria-hidden="true" />} label="Inicio" active={view === 'dashboard'} href={buildViewHref('dashboard', safeMonth)} onClick={() => setView('dashboard')} />
+              <SideNavItem icon={<BarChart3 size={18} aria-hidden="true" />} label="Análisis" active={view === 'analytics'} href={buildViewHref('analytics', safeMonth)} onClick={() => setView('analytics')} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="stat-label px-2.5 pb-1">Registros</p>
+              <SideNavItem icon={<HistoryIcon size={18} aria-hidden="true" />} label="Historial" active={view === 'history'} href={buildViewHref('history', safeMonth)} onClick={() => setView('history')} />
+              <SideNavItem icon={<FileText size={18} aria-hidden="true" />} label="Comprobantes" active={view === 'documents'} href={buildViewHref('documents', safeMonth)} onClick={() => setView('documents')} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="stat-label px-2.5 pb-1">Sistema</p>
+              <SideNavItem icon={<Settings size={18} aria-hidden="true" />} label="Ajustes" active={view === 'settings'} href={buildViewHref('settings', safeMonth)} onClick={() => setView('settings')} />
+            </div>
           </nav>
 
           <div className="mt-auto flex flex-col gap-3">
-            <section aria-label="Billeteras del panel" className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">Billeteras</p>
+            <section aria-label="Billeteras del panel" className="card p-3">
+              <p className="stat-label">Billeteras</p>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {walletBalances.map((wallet) => (
                   <li key={wallet.accountId} className="flex min-w-0 items-center justify-between gap-2">
@@ -288,72 +303,79 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
             </section>
 
             {activeGoal && goalProgress ? (
-              <section aria-label={'Meta activa: ' + activeGoal.title} className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">
-                <p className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]"><Target size={14} aria-hidden="true" className="text-[var(--ink-secondary)]" /> Meta activa</p>
+              <section aria-label={'Meta activa: ' + activeGoal.title} className="card p-3">
+                <p className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]"><Target size={14} aria-hidden="true" className="text-[var(--semantic-positive)]" /> Meta activa</p>
                 <p className="mt-1 truncate text-sm font-medium" title={activeGoal.title}>{activeGoal.title}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]" role="progressbar" aria-valuenow={Math.round(goalProgress.ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={'Progreso de ' + activeGoal.title}>
-                  <div className="h-full rounded-full bg-[var(--ink-primary)]" style={{ width: (goalProgress.ratio * 100).toFixed(1) + '%' }} />
+                <div className="progress mt-2" role="progressbar" aria-valuenow={Math.round(goalProgress.ratio * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={'Progreso de ' + activeGoal.title}>
+                  <i className="bg-[var(--semantic-positive)]" style={{ width: (goalProgress.ratio * 100).toFixed(1) + '%' }} />
                 </div>
                 <p className="num mt-1.5 text-xs text-[var(--ink-secondary)]">{formatMonthYearPY(safeMonth)} · {formatPercent(goalProgress.ratio * 100, { decimals: 0 })} · faltan <Money amount={goalProgress.remaining} masked={privacy} /></p>
               </section>
             ) : null}
 
-            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[11px] leading-relaxed text-[var(--ink-muted)]">
-              <p className="mb-1 font-medium text-[var(--ink-secondary)]">Atajos</p>
-              <p><kbd className="rounded border border-[var(--border-hairline)] px-1">n</kbd> nuevo · <kbd className="rounded border border-[var(--border-hairline)] px-1">/</kbd> buscar</p>
-              <p><kbd className="rounded border border-[var(--border-hairline)] px-1">p</kbd> privacidad · <kbd className="rounded border border-[var(--border-hairline)] px-1">Alt</kbd> + ←/→ mes</p>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[11px] leading-relaxed text-[var(--ink-muted)]">
+              <p className="stat-label mb-1.5">Atajos</p>
+              <p><kbd>n</kbd> nuevo · <kbd>/</kbd> buscar</p>
+              <p className="mt-0.5"><kbd>p</kbd> privacidad · <kbd>Alt</kbd> + ←/→ mes</p>
             </div>
           </div>
         </aside>
 
         {/* ---- columna de contenido ---- */}
         <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-canvas)]/80" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-            <div className="flex min-h-[56px] flex-wrap items-center gap-2 px-3 py-2 lg:px-6">
+          <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-canvas)]/75" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+            <div className="flex min-h-[56px] items-center gap-2 px-3 py-2 lg:px-8">
               <div className="flex min-w-0 items-center gap-2 font-semibold lg:hidden">
-                <img src="/logo.jpg" alt="weno vank" width="32" height="32" className="size-8 rounded-md object-cover" translate="no" />
-                <span className="hidden sm:inline" translate="no">weno vank</span>
+                <img src="/logo.jpg" alt="weno vank" width="32" height="32" className="size-8 rounded-lg border border-[var(--border-hairline)] object-cover" translate="no" />
+                <span translate="no">weno vank</span>
               </div>
 
               <div className="hidden items-center gap-1 sm:flex">
-                <button type="button" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Mes anterior" title="Mes anterior" className="touch grid size-11 place-items-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]">
+                <button type="button" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Mes anterior" title="Mes anterior" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95">
                   <ChevronLeft size={18} aria-hidden="true" />
                 </button>
                 <MonthPicker month={safeMonth} onChange={setMonth} />
-                <button type="button" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Mes siguiente" title="Mes siguiente" className="touch grid size-11 place-items-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]">
+                <button type="button" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Mes siguiente" title="Mes siguiente" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95">
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
                 {!isCurrentMonth ? <Button variant="ghost" size="sm" onClick={() => setMonth(currentMonth())}>Hoy</Button> : null}
               </div>
 
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
-                <div className="sm:hidden">
-                  <MonthPicker month={safeMonth} onChange={setMonth} className="max-w-[180px]" />
-                </div>
                 <button type="button" onClick={togglePrivacy} aria-pressed={privacy} aria-label={privacy ? 'Mostrar importes' : 'Ocultar importes (modo privacidad)'} title={privacy ? 'Mostrar importes' : 'Modo privacidad'}
-                  className="touch grid size-11 place-items-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]">
+                  className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95">
                   {privacy ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
                 </button>
                 <div className="lg:hidden"><ThemeToggle /></div>
                 {pin.isPinSet(userId) ? (
-                  <button type="button" onClick={() => setLocked(true)} aria-label="Bloquear con PIN" title="Bloquear" className="touch grid size-11 place-items-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"><Lock size={19} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => setLocked(true)} aria-label="Bloquear con PIN" title="Bloquear" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95"><Lock size={19} aria-hidden="true" /></button>
                 ) : null}
-                <button type="button" onClick={() => void signOut()} aria-label="Cerrar sesión" title="Cerrar sesión" className="touch grid size-11 place-items-center rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"><LogOut size={19} aria-hidden="true" /></button>
+                <button type="button" onClick={() => void signOut()} aria-label="Cerrar sesión" title="Cerrar sesión" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95"><LogOut size={19} aria-hidden="true" /></button>
                 <Button variant="primary" size="sm" className="hidden lg:inline-flex" onClick={() => setModalOpen(true)}>
                   <Plus size={17} aria-hidden="true" /> Nuevo
                 </Button>
               </div>
             </div>
+              <div className="flex items-center justify-center gap-1 border-t border-[var(--border-hairline)] px-2 py-1.5 sm:hidden">
+                <button type="button" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Mes anterior" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors active:scale-95">
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <MonthPicker month={safeMonth} onChange={setMonth} className="min-w-[168px]" />
+                <button type="button" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Mes siguiente" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors active:scale-95">
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                {!isCurrentMonth ? <Button variant="ghost" size="sm" onClick={() => setMonth(currentMonth())}>Hoy</Button> : null}
+              </div>
           </header>
 
-          <main id="contenido" className="mx-auto w-full max-w-[1440px] flex-1 pb-28 pt-4 lg:pb-10 lg:pt-6">
+          <main id="contenido" className="mx-auto w-full max-w-[1440px] flex-1 pb-28 pt-5 lg:pb-12 lg:pt-7">
             {authNotice ? (
-              <div role="status" className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--semantic-positive)]">
-                <span>{authNotice}</span>
-                <button type="button" onClick={() => setAuthNotice(null)} className="touch min-h-11 shrink-0 px-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]" aria-label="Cerrar aviso">Cerrar</button>
+              <div role="status" className="mb-4 flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm" style={{ whiteSpace: 'normal' }}>
+                <span className="flex items-center gap-2"><span className="inline-flex size-2 rounded-full bg-[var(--semantic-positive)]" aria-hidden="true" />{authNotice}</span>
+                <button type="button" onClick={() => setAuthNotice(null)} className="touch min-h-11 shrink-0 px-2 link-quiet" aria-label="Cerrar aviso">Cerrar</button>
               </div>
             ) : null}
-            {error ? <p role="alert" className="mb-4 rounded-md border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{error}</p> : null}
+            {error ? <p role="alert" className="badge badge-negative mb-4 flex w-full rounded-xl p-3 text-sm" style={{ whiteSpace: 'normal' }}>{error}</p> : null}
             {loading && !snapshot ? <p className="text-[var(--ink-secondary)]">Cargando tus datos…</p> : null}
 
             {view === 'dashboard' ? <DashboardView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} onOpenAnalytics={() => setView('analytics')} onOpenHistory={() => setView('history')} /> : null}
@@ -367,13 +389,13 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
 
       {/* botón flotante + (móvil) */}
       <button type="button" onClick={() => setModalOpen(true)} aria-label="Nuevo movimiento" title="Nuevo movimiento"
-        className="touch fixed bottom-24 right-4 z-40 grid size-14 place-items-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-lg shadow-black/20 hover:bg-[var(--accent-hover)] lg:hidden">
+        className="touch fixed bottom-24 right-4 z-40 grid size-14 place-items-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] shadow-[var(--shadow-pop)] transition-transform active:scale-90 lg:hidden">
         <Plus size={28} aria-hidden="true" />
       </button>
 
       {/* navegación inferior (móvil) */}
       <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <ul className="mx-auto flex max-w-3xl justify-around">
+        <ul className="mx-auto flex max-w-3xl justify-around px-1">
           <li><NavTab active={view === 'dashboard'} href={buildViewHref('dashboard', safeMonth)} onClick={() => setView('dashboard')} icon={<LayoutDashboard size={20} aria-hidden="true" />} label="Inicio" /></li>
           <li><NavTab active={view === 'analytics'} href={buildViewHref('analytics', safeMonth)} onClick={() => setView('analytics')} icon={<BarChart3 size={20} aria-hidden="true" />} label="Análisis" /></li>
           <li><NavTab active={view === 'history'} href={buildViewHref('history', safeMonth)} onClick={() => setView('history')} icon={<HistoryIcon size={20} aria-hidden="true" />} label="Historial" /></li>
@@ -392,7 +414,8 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
 function SideNavItem({ active, onClick, href, icon, label }: { active: boolean; onClick: () => void; href: string; icon: ReactNode; label: string }) {
   return (
     <a href={href} onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onClick(); }} aria-current={active ? 'page' : undefined}
-      className={'touch flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors ' + (active ? 'bg-[var(--bg-subtle)] font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--ink-primary)]')}>
+      className={'relative touch flex min-h-[44px] items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors ' + (active ? 'bg-[var(--bg-subtle)] font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)]/70 hover:text-[var(--ink-primary)]')}>
+      {active ? <span aria-hidden="true" className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-primary)]" /> : null}
       {icon}<span>{label}</span>
     </a>
   );
@@ -401,7 +424,7 @@ function SideNavItem({ active, onClick, href, icon, label }: { active: boolean; 
 function NavTab({ active, onClick, href, icon, label }: { active: boolean; onClick: () => void; href: string; icon: ReactNode; label: string }) {
   return (
     <a href={href} onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onClick(); }} aria-current={active ? 'page' : undefined}
-      className={'touch flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-xs ' + (active ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]')}>
+      className={'touch flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] transition-colors ' + (active ? 'bg-[var(--bg-subtle)] font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]')}>
       {icon}<span>{label}</span>
     </a>
   );

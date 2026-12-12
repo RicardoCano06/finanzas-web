@@ -35,8 +35,8 @@ export function LockScreen({ userId, pin, onUnlock, onSignOut }: {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-6" aria-labelledby="lock-title">
-      <header className="flex flex-col items-center gap-3 text-center">
-        <span className="grid size-14 place-items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]" aria-hidden="true"><Lock size={28} /></span>
+      <header className="enter flex flex-col items-center gap-3 text-center">
+        <span className="grid size-14 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] shadow-[var(--shadow-card)]" aria-hidden="true"><Lock size={28} /></span>
         <h1 id="lock-title" className="text-xl font-bold">Bloqueado</h1>
         <p className="text-[var(--ink-secondary)]">Ingresá tu PIN de 4 dígitos.</p>
       </header>

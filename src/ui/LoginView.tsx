@@ -221,7 +221,7 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-6">
-      <header className="flex flex-col items-center gap-3 text-center">
+      <header className="enter flex flex-col items-center gap-3 text-center">
         <img src="/logo.jpg" alt="weno vank" width="56" height="56" className="size-14 rounded-lg border border-[var(--border-hairline)] object-cover" />
         <div>
           <h1 className="text-2xl font-bold" translate="no">weno vank</h1>
@@ -229,6 +229,7 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
         </div>
       </header>
 
+      <div className="card enter-1 flex flex-col gap-4 p-5 sm:p-6">
       {!recoveryOpen ? (
         <div role="tablist" aria-label="Acceso" className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
           <button ref={signinTabRef} type="button" role="tab" aria-selected={mode === 'signin'} aria-controls="panel-signin" id="tab-signin"
@@ -246,7 +247,7 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
         </div>
       ) : null}
 
-      {!recoveryOpen && error ? <p role="alert" className="rounded-lg border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{error}</p> : null}
+      {!recoveryOpen && error ? <p role="alert" className="badge badge-negative rounded-xl px-3 py-2" style={{ whiteSpace: 'normal' }}>{error}</p> : null}
       {!recoveryOpen && notice ? <p role="status" className="flex items-start gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--ink-primary)]"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[var(--semantic-positive)]" aria-hidden="true" /> <span>{notice}</span></p> : null}
 
       {recoveryOpen ? (
@@ -320,6 +321,7 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
           <Button type="submit" variant="primary" size="lg" disabled={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta'}</Button>
         </form>
       )}
+      </div>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--ink-muted)]">
         <ShieldCheck size={14} aria-hidden="true" /> Nunca ponemos datos personales en la URL.

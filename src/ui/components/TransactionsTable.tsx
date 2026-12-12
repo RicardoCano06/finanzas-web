@@ -56,7 +56,7 @@ export function TransactionsTable({ transactions, accounts, categories, privacy,
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <caption className="sr-only">{ariaLabel}</caption>
             <thead>
-              <tr className="border-b border-[var(--border-hairline)] text-left text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+              <tr className="border-b border-[var(--border-hairline)] text-left text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 <th scope="col" className="py-2 pl-1 pr-3 font-medium">Fecha</th>
                 <th scope="col" className="px-3 py-2 font-medium">Concepto</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">Monto</th>
@@ -71,7 +71,7 @@ export function TransactionsTable({ transactions, accounts, categories, privacy,
                   tx.tags.length ? tx.tags.map((tag) => '#' + tag).join(' ') : null,
                 ].filter(Boolean).join(' · ');
                 return (
-                  <tr key={tx.id} className="border-b border-[var(--border-hairline)] transition-colors last:border-0 hover:bg-[var(--bg-elevated)]/60">
+                  <tr key={tx.id} className="border-b border-[var(--border-hairline)] transition-colors last:border-0 hover:bg-[var(--bg-elevated)]/50">
                     <td className="num whitespace-nowrap py-2.5 pl-1 pr-3 align-top text-xs text-[var(--ink-secondary)]">{formatDatePY(tx.occurred_on)}</td>
                     <th scope="row" className="min-w-[220px] px-3 py-2.5 text-left align-top font-normal">
                       <span className="block truncate font-medium text-[var(--ink-primary)]">{tx.note || TYPE_LABELS[tx.type]}</span>
@@ -83,8 +83,8 @@ export function TransactionsTable({ transactions, accounts, categories, privacy,
                     {hasActions ? (
                       <td className="py-1 pl-3 text-right align-top">
                         <div className="flex justify-end gap-0.5">
-                          {onEdit ? <button type="button" onClick={() => onEdit(tx)} aria-label={'Editar ' + (tx.note || TYPE_LABELS[tx.type])} className="touch grid size-11 place-items-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"><Pencil size={16} aria-hidden="true" /></button> : null}
-                          {onDelete ? <button type="button" onClick={() => onDelete(tx)} aria-label={'Borrar ' + (tx.note || TYPE_LABELS[tx.type])} className="touch grid size-11 place-items-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--semantic-negative)]"><Trash2 size={16} aria-hidden="true" /></button> : null}
+                          {onEdit ? <button type="button" onClick={() => onEdit(tx)} aria-label={'Editar ' + (tx.note || TYPE_LABELS[tx.type])} className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"><Pencil size={16} aria-hidden="true" /></button> : null}
+                          {onDelete ? <button type="button" onClick={() => onDelete(tx)} aria-label={'Borrar ' + (tx.note || TYPE_LABELS[tx.type])} className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-muted)] transition-colors hover:bg-[var(--tone-negative-soft)] hover:text-[var(--semantic-negative)]"><Trash2 size={16} aria-hidden="true" /></button> : null}
                         </div>
                       </td>
                     ) : null}

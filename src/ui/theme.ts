@@ -2,8 +2,8 @@
 export type Theme = 'dark' | 'light';
 
 const STORAGE_KEY = 'finanzas_theme';
-const DARK_COLOR = '#09090B';
-const LIGHT_COLOR = '#F7F7F5';
+const DARK_COLOR = '#0A0B0D';
+const LIGHT_COLOR = '#F7F6F2';
 const listeners = new Set<() => void>();
 
 function isTheme(value: unknown): value is Theme {

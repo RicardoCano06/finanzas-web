@@ -17,9 +17,13 @@ import { DOCUMENT_TYPE_OPTIONS, documentTypeLabel, formatDocumentDate } from './
 import { readUrlParam, replaceUrlParams } from './urlState.ts';
 
 function docIcon(doc: FinancialDocument) {
-  return doc.mime_type === 'application/pdf'
-    ? <FileText size={20} aria-hidden="true" />
-    : <ImageIcon size={20} aria-hidden="true" />;
+  const icon = doc.mime_type === 'application/pdf'
+    ? <FileText size={18} aria-hidden="true" />
+    : <ImageIcon size={18} aria-hidden="true" />;
+  const tone = doc.mime_type === 'application/pdf'
+    ? 'bg-[var(--tone-warning-soft)] text-[var(--semantic-warning)]'
+    : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)]';
+  return { icon, tone };
 }
 
 /** Archivo de comprobantes: resumen del mes, filtros, vista previa y borrado. */
@@ -113,21 +117,21 @@ export function DocumentsView({ month, privacy }: { month: string; privacy: bool
         <Button variant="primary" onClick={() => setUploadOpen(true)}><Upload size={17} aria-hidden="true" /> Subir comprobante</Button>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
         <KpiCard label="Comprobantes" icon={<Receipt size={14} aria-hidden="true" />}>
-          <p className="num text-2xl font-semibold">{totals.count}</p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]">{totals.count}</p>
           <p className="truncate text-xs text-[var(--ink-secondary)]">{formatMonthYearPY(filterMonth)}</p>
         </KpiCard>
         <KpiCard label="Total documentado" icon={<Paperclip size={14} aria-hidden="true" />}>
-          <Money amount={totals.total} masked={privacy} className="text-2xl font-semibold" />
+          <Money amount={totals.total} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Suma de totales</p>
         </KpiCard>
         <KpiCard label="IVA 10" icon={<Search size={14} aria-hidden="true" />}>
-          <Money amount={totals.iva_10} masked={privacy} className="text-2xl font-semibold" />
+          <Money amount={totals.iva_10} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Crédito fiscal 10 %</p>
         </KpiCard>
         <KpiCard label="IVA 5" icon={<Search size={14} aria-hidden="true" />}>
-          <Money amount={totals.iva_5} masked={privacy} className="text-2xl font-semibold" />
+          <Money amount={totals.iva_5} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Crédito fiscal 5 %</p>
         </KpiCard>
       </div>
@@ -159,11 +163,11 @@ export function DocumentsView({ month, privacy }: { month: string; privacy: bool
           </div>
         ) : null}
 
-        <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+        <ul>
           {filtered.map((doc) => (
-            <li key={doc.id} className="flex flex-col gap-3 py-3 transition-colors hover:bg-[var(--bg-elevated)]/40 sm:flex-row sm:items-center">
+            <li key={doc.id} className="flex flex-col gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[var(--bg-elevated)]/50 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--bg-elevated)] text-[var(--ink-secondary)]">{docIcon(doc)}</span>
+                <span className={'grid size-10 shrink-0 place-items-center rounded-lg ' + docIcon(doc).tone}>{docIcon(doc).icon}</span>
                 <div className="min-w-0">
                   <p className="truncate font-medium" title={doc.title}>{doc.title}</p>
                   <p className="truncate text-xs text-[var(--ink-secondary)]">

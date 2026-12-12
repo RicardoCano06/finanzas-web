@@ -74,9 +74,9 @@ export function OnboardingWizard() {
       <ol className="grid grid-cols-3 gap-2" aria-label="Progreso de la configuración inicial">
         {STEPS.map((s, i) => (
           <li key={s.title} aria-current={i === step ? 'step' : undefined}
-            className={'rounded-lg border p-2.5 text-xs ' + (i === step ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]' : i < step ? 'border-[var(--border-hairline)] text-[var(--ink-secondary)]' : 'border-[var(--border-hairline)] text-[var(--ink-muted)]')}>
+            className={'rounded-lg border p-2.5 text-xs transition-colors ' + (i === step ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]' : i < step ? 'border-[var(--border-hairline)] text-[var(--ink-secondary)]' : 'border-[var(--border-hairline)] text-[var(--ink-muted)]')}>
             <span className="mb-1 flex items-center gap-1.5 font-medium">
-              {i < step ? <Check size={14} aria-hidden="true" className="text-[var(--ink-primary)]" /> : <span className="num">{i + 1}</span>}
+              {i < step ? <Check size={14} aria-hidden="true" className="text-[var(--semantic-positive)]" /> : <span className="num">{i + 1}</span>}
               <span className="truncate">{s.title}</span>
             </span>
             <span className="sr-only">Paso {i + 1} de 3</span>
@@ -84,7 +84,7 @@ export function OnboardingWizard() {
         ))}
       </ol>
 
-      <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+      <section className="card enter p-4 sm:p-5">
         <h2 className="text-lg font-semibold">{STEPS[step]?.title}</h2>
         <p className="mb-4 text-sm text-[var(--ink-secondary)]">{STEPS[step]?.hint}</p>
 
@@ -114,7 +114,7 @@ export function OnboardingWizard() {
           </div>
         ) : null}
 
-        {error ? <p role="alert" className="mt-3 rounded-lg border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{error}</p> : null}
+        {error ? <p role="alert" className="badge badge-negative mt-3 rounded-xl px-3 py-2" style={{ whiteSpace: 'normal' }}>{error}</p> : null}
       </section>
 
       <div className="flex flex-wrap items-center gap-2">

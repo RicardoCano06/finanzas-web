@@ -45,12 +45,12 @@ function signedPct(value: number | null): string {
 }
 
 function DeltaBadge({ value, lowerIsBetter = false }: { value: number | null; lowerIsBetter?: boolean }) {
-  if (value === null) return <span className="text-[11px] text-[var(--ink-muted)]">nuevo en el período</span>;
+  if (value === null) return <span className="chip text-[var(--ink-muted)]">nuevo en el período</span>;
   const good = lowerIsBetter ? value <= 0 : value >= 0;
   const Icon = value >= 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={'num inline-flex items-center gap-0.5 text-[11px] ' + (good ? 'text-[var(--semantic-positive)]' : 'text-[var(--semantic-negative)]')}>
-      <Icon size={12} aria-hidden="true" />{signedPct(value)} · diferencia vs. período anterior
+    <span className={'badge ' + (good ? 'badge-positive' : 'badge-negative')} title="Diferencia vs. período anterior">
+      <Icon size={12} aria-hidden="true" />{signedPct(value)}
     </span>
   );
 }
@@ -130,41 +130,41 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Análisis</h1>
-          <p className="num text-sm text-[var(--ink-secondary)]">{periodLabel} · {rangeTransactions.length} movimientos</p>
+      <header className="enter flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Análisis</h1>
+          <p className="num mt-1 text-sm text-[var(--ink-secondary)]">{periodLabel} · {rangeTransactions.length} movimientos</p>
         </div>
-        <div role="group" aria-label="Período de análisis" className="flex w-full flex-wrap gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 sm:w-auto">
+        <div role="group" aria-label="Período de análisis" className="flex w-full flex-wrap gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-card)] sm:w-auto">
           {PERIODS.map((p) => (
             <button key={p.value} type="button" onClick={() => { setPeriod(p.value); setSelectedCategoryId(null); }} aria-pressed={period === p.value}
-              className={'touch min-h-[44px] flex-1 rounded-md px-2.5 text-xs transition-colors sm:flex-none ' + (period === p.value ? 'bg-[var(--bg-elevated)] font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]')}>
+              className={'touch min-h-[44px] flex-1 rounded-lg px-3 text-xs transition-colors active:scale-[0.98] sm:flex-none ' + (period === p.value ? 'bg-[var(--bg-subtle)] font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]')}>
               {p.label}
             </button>
           ))}
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="enter-1 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
         <KpiCard label={'Gasto · ' + config.label.toLowerCase()} icon={<Wallet size={14} aria-hidden="true" />}>
-          <p className="num text-2xl font-semibold tracking-tight text-[var(--semantic-negative)] sm:text-[27px]"><Money amount={totalExpense} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-negative)] sm:text-[26px] xl:text-[30px]"><Money amount={totalExpense} masked={privacy} /></p>
           <DeltaBadge value={expenseDelta} lowerIsBetter />
         </KpiCard>
         <KpiCard label="Promedio mensual" icon={<CalendarRange size={14} aria-hidden="true" />}>
-          <p className="num text-2xl font-semibold tracking-tight sm:text-[27px]"><Money amount={averageMonthlyExpense} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight sm:text-[26px] xl:text-[30px]"><Money amount={averageMonthlyExpense} masked={privacy} /></p>
           <p className="text-[11px] text-[var(--ink-muted)]">Sobre {config.months} {config.months === 1 ? 'mes' : 'meses'} del período</p>
         </KpiCard>
         <KpiCard label="Ahorro del período" icon={<Layers size={14} aria-hidden="true" />}>
-          <p className="num text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-[27px]"><Money amount={totalSavings} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-positive)] sm:text-[26px] xl:text-[30px]"><Money amount={totalSavings} masked={privacy} /></p>
           <DeltaBadge value={savingsDelta} />
         </KpiCard>
         <KpiCard label="Gastos hormiga" icon={<Flame size={14} aria-hidden="true" />}>
-          <p className="num text-2xl font-semibold tracking-tight text-[var(--semantic-warning)] sm:text-[27px]"><Money amount={insights.antSummary.total} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-warning)] sm:text-[26px] xl:text-[30px]"><Money amount={insights.antSummary.total} masked={privacy} /></p>
           <p className="num text-[11px] text-[var(--ink-secondary)]">{insights.antSummary.count} movimientos · {formatPercent(insights.antSummary.percentage)} del gasto</p>
         </KpiCard>
       </div>
 
-      <Card ariaLabel="Tendencia de los últimos doce meses">
+      <Card ariaLabel="Tendencia de los últimos doce meses" className="enter-1">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">Tendencia de 12 meses</h2>
@@ -176,7 +176,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
       </Card>
 
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-12">
-        <Card ariaLabel="Gasto por categoría" className="xl:col-span-7">
+        <Card ariaLabel="Gasto por categoría" className="enter-2 xl:col-span-7 xl:self-start">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Gasto por categoría</h2>
             <span className="num text-xs text-[var(--ink-muted)]">{breakdown.length} categorías</span>
@@ -185,7 +185,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
         </Card>
 
         <div className="flex min-w-0 flex-col gap-3 sm:gap-4 xl:col-span-5">
-          <Card ariaLabel="Gasto por día de la semana">
+          <Card ariaLabel="Gasto por día de la semana" className="enter-2">
             <h2 className="mb-2 font-semibold">Gasto por día</h2>
             <WeekdayBarChart data={weekdays} privacy={privacy} />
           </Card>
@@ -194,21 +194,21 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
       </div>
 
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-12">
-        <Card ariaLabel="#Tags del período" className="xl:col-span-5">
+        <Card ariaLabel="#Tags del período" className="enter-2 xl:col-span-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold"><Tag size={16} aria-hidden="true" /> #Etiquetas</h2>
             <span className="num text-xs text-[var(--ink-muted)]">{insights.tagRanking.length}</span>
           </div>
           {insights.tagRanking.length === 0 ? <p className="text-sm text-[var(--ink-secondary)]">Sin etiquetas en el período.</p> : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {insights.tagRanking.slice(0, 8).map((tag) => (
                 <li key={tag.tag} className="flex flex-col gap-1">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="num truncate text-[var(--ink-secondary)]">#{tag.tag} <span className="text-[11px] text-[var(--ink-muted)]">· {tag.count}×</span></span>
                     <span className="num shrink-0 text-xs font-medium"><Money amount={tag.amount} masked={privacy} /></span>
                   </div>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-canvas)]">
-                    <span className="block h-full rounded-full bg-[var(--ink-primary)]" style={{ width: (topTagAmount > 0 ? (tag.amount / topTagAmount) * 100 : 0).toFixed(1) + '%' }} />
+                  <span className="progress">
+                    <i className="bg-[var(--chart-1)]" style={{ width: (topTagAmount > 0 ? (tag.amount / topTagAmount) * 100 : 0).toFixed(1) + '%' }} />
                   </span>
                 </li>
               ))}
@@ -216,18 +216,18 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
           )}
         </Card>
 
-        <Card ariaLabel={selectedBreakdown ? 'Detalle de ' + selectedBreakdown.name : 'Detalle de categoría'} className="xl:col-span-7">
+        <Card ariaLabel={selectedBreakdown ? 'Detalle de ' + selectedBreakdown.name : 'Detalle de categoría'} className="enter-2 xl:col-span-7">
           {selectedBreakdown ? (
             <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex min-w-0 items-center gap-2 font-semibold"><span className="size-2.5 shrink-0 rounded-full bg-[var(--ink-primary)]" aria-hidden="true" /><span className="truncate">{selectedBreakdown.name}</span></h2>
-                <span className="num text-sm text-[var(--ink-secondary)]"><Money amount={selectedBreakdown.amount} masked={privacy} /> · {formatPercent(selectedBreakdown.percentage)}</span>
+                <span className="num text-sm font-semibold"><Money amount={selectedBreakdown.amount} masked={privacy} /> <span className="font-normal text-[var(--ink-secondary)]">· {formatPercent(selectedBreakdown.percentage)}</span></span>
               </div>
               <p className="num mb-3 text-xs text-[var(--ink-muted)]">{selectedBreakdown.transactionCount} movimientos · {selectedBreakdown.deltaPercentage === null ? 'sin gasto en el período anterior' : signedPct(selectedBreakdown.deltaPercentage) + ' · diferencia vs. período anterior'}</p>
               {selectedTransactions.length === 0 ? <p className="text-sm text-[var(--ink-secondary)]">Sin movimientos.</p> : (
                 <ul className="flex flex-col gap-1.5">
                   {selectedTransactions.map((tx) => (
-                    <li key={tx.id} className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+                    <li key={tx.id} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 transition-colors hover:border-[var(--border-strong)]">
                       <div className="min-w-0"><p className="truncate text-sm">{tx.note || 'Sin nota'}</p><p className="num text-xs text-[var(--ink-muted)]">{formatDatePY(tx.occurred_on)}{tx.tags.length ? ' · ' + tx.tags.map((t) => '#' + t).join(' ') : ''}</p></div>
                       <span className="num shrink-0 text-sm font-medium"><Money amount={tx.amount} masked={privacy} /></span>
                     </li>
@@ -237,7 +237,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
               <a
                 href={buildViewHref('history', month)}
                 onClick={(event) => { if (!isPlainLeftClick(event)) return; event.preventDefault(); onOpenHistory(); }}
-                className="touch mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"
+                className="touch mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg text-sm link-quiet transition-colors hover:bg-[var(--bg-elevated)]"
               >
                 Ver historial completo
               </a>
@@ -249,7 +249,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
               {insights.antSummary.topRecurringNotes.length === 0 ? <p className="text-sm text-[var(--ink-secondary)]">Sin gastos hormiga en el período.</p> : (
                 <ul className="flex flex-col gap-1.5">
                   {insights.antSummary.topRecurringNotes.map((note) => (
-                    <li key={note.label} className="flex items-center justify-between gap-3 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+                    <li key={note.label} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 transition-colors hover:border-[var(--border-strong)]">
                       <span className="min-w-0 truncate text-sm capitalize">{note.label}</span>
                       <span className="num shrink-0 text-xs text-[var(--ink-secondary)]">{note.count}× · <Money amount={note.subtotal} masked={privacy} /></span>
                     </li>

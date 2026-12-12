@@ -14,12 +14,12 @@ export function ThemeToggle({ variant = 'icon' }: { variant?: 'icon' | 'segmente
 
   if (variant === 'segmented') {
     return (
-      <div role="group" aria-label="Cambiar tema visual" className="inline-flex rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5">
+      <div role="group" aria-label="Cambiar tema visual" className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1">
         {(['dark', 'light'] as const).map((option) => {
           const active = theme === option;
           return (
             <button key={option} type="button" onClick={() => { if (!active) toggleTheme(); }} aria-pressed={active}
-              className={'touch inline-flex min-h-[44px] items-center gap-1.5 rounded-[5px] px-3 text-sm transition-colors ' + (active ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]')}>
+              className={'touch inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-sm transition-colors ' + (active ? 'bg-[var(--bg-surface)] font-medium text-[var(--ink-primary)] shadow-sm' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]')}>
               {option === 'dark' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
               {option === 'dark' ? 'Oscuro' : 'Claro'}
             </button>

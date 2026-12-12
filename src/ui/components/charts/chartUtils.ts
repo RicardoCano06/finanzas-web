@@ -4,7 +4,7 @@ import { formatGuarani, formatGuaraniCompact, formatShortDatePY } from '../../..
 export const SERIES_COLORS = {
   income: 'var(--semantic-positive)',
   expense: 'var(--semantic-negative)',
-  savings: 'var(--chart-4)',
+  savings: 'var(--chart-3)',
 } as const;
 
 export const CHART = {
@@ -14,7 +14,7 @@ export const CHART = {
   muted: 'var(--ink-secondary)',
   ink: 'var(--ink-primary)',
   accent: 'var(--ink-primary)',
-  expense: 'var(--chart-4)',
+  expense: 'var(--semantic-negative)',
   cash: 'var(--semantic-warning)',
   barMuted: 'var(--border-strong)',
 } as const;

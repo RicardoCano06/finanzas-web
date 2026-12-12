@@ -56,7 +56,7 @@ export function TextField({ label, value, onChange, type = 'text', name, id, hin
         spellCheck={spellCheck ?? (type === 'email' || type === 'password' ? false : undefined)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={cn('touch min-h-[48px] w-full rounded-md border bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]', disabled ? 'opacity-60' : '')}
+        className={cn('touch min-h-[48px] w-full rounded-lg border bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-secondary)] focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]', disabled ? 'opacity-60' : '')}
       />
       {hint ? <p id={descId} className="text-xs text-[var(--ink-muted)]">{hint}</p> : null}
       {error ? <p id={errId} role="alert" className="text-xs font-medium text-[var(--semantic-negative)]">{error}</p> : null}
@@ -82,7 +82,7 @@ export function SelectField({ label, value, onChange, options, name, id, require
     <div className="flex flex-col gap-1.5">
       <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink-secondary)]">{label}</label>
       <select id={fieldId} lang="es-PY" name={name ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} required={required} disabled={disabled}
-        className="touch min-h-[48px] w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)]">
+        className="touch min-h-[48px] w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 text-[var(--ink-primary)] transition-colors focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -116,7 +116,7 @@ export function MoneyInput({ label, raw, onRawChange, hint, error, name, id, aut
         placeholder="35.000 + 12.000"
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={cn('touch num min-h-[52px] w-full rounded-md border bg-[var(--bg-elevated)] px-3 py-2 text-lg text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]')}
+        className={cn('touch num min-h-[52px] w-full rounded-lg border bg-[var(--bg-elevated)] px-3 py-2 text-lg text-[var(--ink-primary)] transition-colors placeholder:text-[var(--ink-secondary)] focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]/40', error ? 'border-[var(--semantic-negative)]' : 'border-[var(--border-hairline)]')}
       />
       <p id={descId} className="num text-xs" aria-live="polite">
         {raw.trim() === '' ? (hint ?? 'Podés usar + − * / y puntos de miles.') : evaluated === null ? <span className="text-[var(--semantic-negative)]">Expresión inválida</span> : <span className="text-[var(--ink-primary)]">= {formatGuarani(evaluated)}{isExpression ? '' : ''}</span>}
