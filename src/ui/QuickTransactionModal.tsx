@@ -4,6 +4,7 @@ import { X, Sparkles, Paperclip, Loader2 } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Button } from './components/Button.tsx';
 import { ConfirmDialog } from './components/FormDialog.tsx';
+import { useModalFit } from './components/useModalFit.ts';
 import { TextField, SelectField, MoneyInput } from './components/Inputs.tsx';
 import { evaluatePygExpression } from '../domain/currency.ts';
 import { formatGuarani, formatMonthYearPY, todayAsuncionIso } from '../domain/formatters.ts';
@@ -19,8 +20,8 @@ function parseTags(raw: string): string[] {
 }
 
 export function QuickTransactionModal({ open, month, privacy, onClose }: { open: boolean; month: string; privacy: boolean; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const attachInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useModalFit(open);
   const { snapshot, userId, repository, documents, reload } = useFinance();
 
   const accounts = useMemo(() => snapshot.accounts.filter((a) => !a.is_archived), [snapshot.accounts]);
@@ -231,7 +232,7 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
           <button type="button" onClick={requestClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div data-modal-body className="min-h-0 flex-1 overflow-y-auto p-4">
           {/* Carga rápida */}
           <div className="mb-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3">
             <label htmlFor="smart" className="mb-1 flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)]"><Sparkles size={16} aria-hidden="true" /> Carga rápida</label>

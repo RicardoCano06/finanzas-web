@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, FileWarning, Loader2, Pencil, X } from 'lucide-react';
 import { Button } from './Button.tsx';
+import { useModalFit } from './useModalFit.ts';
 import { Money } from './Money.tsx';
 import { formatDocumentSize } from '../../domain/fileValidation.ts';
 import { formatGuarani } from '../../domain/formatters.ts';
@@ -12,7 +13,7 @@ import { documentTypeLabel, formatDocumentDate } from '../documentMeta.ts';
 export function DocumentPreviewDialog({ doc, documents, onClose, onEdit }: {
   doc: FinancialDocument; documents: DocumentAdapter; onClose: () => void; onEdit?: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalFit(true);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,7 +67,7 @@ export function DocumentPreviewDialog({ doc, documents, onClose, onEdit }: {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div data-modal-body className="min-h-0 flex-1 overflow-y-auto p-4">
         {loading ? <p className="flex min-h-[240px] items-center justify-center gap-2 text-[var(--ink-secondary)]"><Loader2 size={20} className="animate-spin" aria-hidden="true" /> Abriendo comprobante…</p> : null}
         {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]"><FileWarning size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> {error}</p> : null}
 

@@ -4,6 +4,7 @@ import { FileText, Image as ImageIcon, Loader2, UploadCloud, X } from 'lucide-re
 import { useFinance } from '../FinanceContext.tsx';
 import { Button } from './Button.tsx';
 import { ConfirmDialog } from './FormDialog.tsx';
+import { useModalFit } from './useModalFit.ts';
 import { MoneyInput, SelectField, TextField } from './Inputs.tsx';
 import { evaluatePygExpression } from '../../domain/currency.ts';
 import { formatDatePY, formatGuarani, todayAsuncionIso } from '../../domain/formatters.ts';
@@ -35,8 +36,8 @@ function titleFromFile(name: string): string {
 export function UploadDocumentModal({ open, onClose, onUploaded }: {
   open: boolean; onClose: () => void; onUploaded: (doc: FinancialDocument) => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useModalFit(open);
   const fileId = useId();
   const { snapshot, userId, documents } = useFinance();
 
@@ -191,7 +192,7 @@ export function UploadDocumentModal({ open, onClose, onUploaded }: {
           <button type="button" onClick={requestClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div data-modal-body className="min-h-0 flex-1 overflow-y-auto p-4">
           <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}

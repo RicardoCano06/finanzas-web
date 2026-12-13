@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Button } from './Button.tsx';
+import { useModalFit } from './useModalFit.ts';
 
 export interface FormDialogProps {
   open: boolean;
@@ -25,8 +26,8 @@ export function FormDialog({
   open, title, onClose, onSubmit, submitLabel = 'Guardar', cancelLabel = 'Cancelar',
   busy = false, danger = false, error = null, children, size = 'md',
 }: FormDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const dialogRef = useModalFit(open);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -82,7 +83,7 @@ export function FormDialog({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+        <div data-modal-body className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
           {error ? (
             <p role="alert" className="mb-4 rounded-md border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">
               {error}
