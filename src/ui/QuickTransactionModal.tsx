@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { X, Sparkles, Paperclip } from 'lucide-react';
+import { X, Sparkles, Paperclip, Loader2 } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Button } from './components/Button.tsx';
+import { ConfirmDialog } from './components/FormDialog.tsx';
 import { TextField, SelectField, MoneyInput } from './components/Inputs.tsx';
 import { evaluatePygExpression } from '../domain/currency.ts';
 import { formatGuarani, formatMonthYearPY, todayAsuncionIso } from '../domain/formatters.ts';
@@ -58,6 +59,7 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
   const [attachInfo, setAttachInfo] = useState<{ mime: string; size: number } | null>(null);
   const [attachErr, setAttachErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   useEffect(() => { if (open) dialogRef.current?.showModal(); else dialogRef.current?.close(); }, [open]);
 
@@ -107,6 +109,14 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
     setAmountRaw(''); setNote(''); setTagsRaw(''); setSmartRaw(''); setShared(false); setOwnShareRaw(''); setLentShareRaw(''); setDebtor('');
     setAttachment(null); setAttachInfo(null); setAttachErr(null); setSaved(false);
     if (attachInputRef.current) attachInputRef.current.value = '';
+  }
+
+  // Descarte con datos sin guardar: confirmación antes de perder el formulario.
+  const dirty = Boolean(amountRaw.trim() || note.trim() || tagsRaw.trim() || smartRaw.trim() || attachment
+    || shared || ownShareRaw.trim() || lentShareRaw.trim() || debtor.trim());
+  function requestClose() {
+    if (dirty && !saved && !busy) { setConfirmDiscard(true); return; }
+    onClose();
   }
 
   function clearAttachment() {
@@ -214,14 +224,14 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
   const kindLabel: Record<TxKind, string> = { expense: 'Gasto', income: 'Ingreso', savings_contribution: 'Ahorro a meta', transfer: 'Transferencia' };
 
   return (
-    <dialog ref={dialogRef} onClose={onClose} aria-labelledby="qt-title" className="m-auto w-[calc(100%-16px)] max-w-lg">
-      <form onSubmit={onSubmit} noValidate className="flex max-h-[92dvh] flex-col">
+    <dialog ref={dialogRef} onClose={onClose} onCancel={(e) => { if (dirty && !saved && !busy) { e.preventDefault(); setConfirmDiscard(true); } }} aria-labelledby="qt-title" className="m-auto w-[calc(100%-16px)] max-w-lg">
+      <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col">
         <header className="flex items-center justify-between border-b border-[var(--border-hairline)] p-4">
           <h1 id="qt-title" className="text-lg font-semibold">Nuevo movimiento</h1>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
+          <button type="button" onClick={requestClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {/* Carga rápida */}
           <div className="mb-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3">
             <label htmlFor="smart" className="mb-1 flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)]"><Sparkles size={16} aria-hidden="true" /> Carga rápida</label>
@@ -262,7 +272,7 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
 
           {/* monto */}
           {kind === 'expense' && shared ? null : (
-            <div className="mb-4"><MoneyInput label="Importe (₲)" raw={amountRaw} onRawChange={setAmountRaw} autoFocus /></div>
+            <div className="mb-4"><MoneyInput label="Importe (₲)" raw={amountRaw} onRawChange={setAmountRaw} /></div>
           )}
 
           {/* gasto compartido */}
@@ -304,7 +314,7 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
 
           {/* tags + nota */}
           <div className="mb-4"><TextField label="#Etiquetas (separadas por espacio)" name="tags" value={tagsRaw} onChange={setTagsRaw} placeholder="#oficina #viaje" maxLength={260} /></div>
-          <div className="mb-2"><TextField label="Nota" name="note" value={note} onChange={setNote} maxLength={240} placeholder="Detalle opcional" /></div>
+          <div className="mb-2"><TextField label="Nota" name="note" value={note} onChange={setNote} maxLength={240} placeholder="Ej: almuerzo con clientes…" /></div>
 
           {!(kind === 'expense' && shared) ? (
             <fieldset className="mb-3 rounded-lg border border-[var(--border-hairline)] p-3">
@@ -341,10 +351,18 @@ export function QuickTransactionModal({ open, month, privacy, onClose }: { open:
         </div>
 
         <footer className="flex gap-2 border-t border-[var(--border-hairline)] p-4">
-          <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Cancelar</Button>
-          <Button type="submit" variant="primary" size="lg" className="flex-1" disabled={busy}>{saved ? 'Cerrar' : busy ? 'Guardando…' : 'Guardar'}</Button>
+          <Button type="button" variant="ghost" onClick={requestClose} className="flex-1">Cancelar</Button>
+          <Button type="submit" variant="primary" size="lg" className="flex-1" disabled={busy}>{saved ? 'Cerrar' : busy ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Guardando…</> : 'Guardar'}</Button>
         </footer>
       </form>
+      <ConfirmDialog
+        open={confirmDiscard}
+        title="Descartar movimiento"
+        confirmLabel="Descartar"
+        onClose={() => setConfirmDiscard(false)}
+        onConfirm={() => { setConfirmDiscard(false); onClose(); }}
+        message={<p>Hay datos escritos que se pierden si cerrás ahora.</p>}
+      />
     </dialog>
   );
 }

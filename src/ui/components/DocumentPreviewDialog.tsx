@@ -66,7 +66,7 @@ export function DocumentPreviewDialog({ doc, documents, onClose, onEdit }: {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {loading ? <p className="flex min-h-[240px] items-center justify-center gap-2 text-[var(--ink-secondary)]"><Loader2 size={20} className="animate-spin" aria-hidden="true" /> Abriendo comprobante…</p> : null}
         {error ? <p role="alert" className="flex items-start gap-2 rounded-lg border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]"><FileWarning size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> {error}</p> : null}
 

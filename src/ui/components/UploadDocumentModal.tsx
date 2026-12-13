@@ -3,6 +3,7 @@ import type { DragEvent, FormEvent } from 'react';
 import { FileText, Image as ImageIcon, Loader2, UploadCloud, X } from 'lucide-react';
 import { useFinance } from '../FinanceContext.tsx';
 import { Button } from './Button.tsx';
+import { ConfirmDialog } from './FormDialog.tsx';
 import { MoneyInput, SelectField, TextField } from './Inputs.tsx';
 import { evaluatePygExpression } from '../../domain/currency.ts';
 import { formatDatePY, formatGuarani, todayAsuncionIso } from '../../domain/formatters.ts';
@@ -56,6 +57,7 @@ export function UploadDocumentModal({ open, onClose, onUploaded }: {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   useEffect(() => {
     if (open) dialogRef.current?.showModal();
@@ -117,6 +119,13 @@ export function UploadDocumentModal({ open, onClose, onUploaded }: {
     if (!title.trim()) setTitle(titleFromFile(next.name));
   }
 
+  // Descarte con datos sin guardar: confirmación antes de perder el formulario.
+  const dirty = Boolean(file || title.trim() || issuer.trim() || ruc.trim() || totalRaw.trim() || iva10Raw.trim() || iva5Raw.trim() || notes.trim());
+  function requestClose() {
+    if (dirty && !busy) { setConfirmDiscard(true); return; }
+    onClose();
+  }
+
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragging(false);
@@ -172,17 +181,17 @@ export function UploadDocumentModal({ open, onClose, onUploaded }: {
   }
 
   return (
-    <dialog ref={dialogRef} onClose={onClose} aria-labelledby="upload-doc-title" className="m-auto w-[calc(100%-16px)] max-w-2xl">
-      <form onSubmit={onSubmit} noValidate className="flex max-h-[92dvh] flex-col">
+    <dialog ref={dialogRef} onClose={onClose} onCancel={(e) => { if (dirty && !busy) { e.preventDefault(); setConfirmDiscard(true); } }} aria-labelledby="upload-doc-title" className="m-auto w-[calc(100%-16px)] max-w-2xl">
+      <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col">
         <header className="flex items-center justify-between border-b border-[var(--border-hairline)] p-4">
           <div>
             <h2 id="upload-doc-title" className="text-lg font-semibold">Subir comprobante</h2>
             <p className="text-xs text-[var(--ink-secondary)]">PDF, JPG, PNG o WebP · hasta 5 MB · revisamos el formato del archivo.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
+          <button type="button" onClick={requestClose} aria-label="Cerrar" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"><X size={22} aria-hidden="true" /></button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
@@ -237,10 +246,18 @@ export function UploadDocumentModal({ open, onClose, onUploaded }: {
         </div>
 
         <footer className="flex gap-2 border-t border-[var(--border-hairline)] p-4">
-          <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Cancelar</Button>
+          <Button type="button" variant="ghost" onClick={requestClose} className="flex-1">Cancelar</Button>
           <Button type="submit" variant="primary" size="lg" className="flex-1" disabled={busy}>{busy ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Subiendo…</> : 'Subir comprobante'}</Button>
         </footer>
       </form>
+      <ConfirmDialog
+        open={confirmDiscard}
+        title="Descartar comprobante"
+        confirmLabel="Descartar"
+        onClose={() => setConfirmDiscard(false)}
+        onConfirm={() => { setConfirmDiscard(false); onClose(); }}
+        message={<p>Hay datos escritos que se pierden si cerrás ahora.</p>}
+      />
     </dialog>
   );
 }
