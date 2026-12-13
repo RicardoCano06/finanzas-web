@@ -7,6 +7,17 @@ import { useEffect, useRef } from 'react';
  * max-height, dejando un vacío bajo el footer; con la altura explícita el
  * footer queda pegado al borde inferior en cualquier navegador.
  */
+// Varios modales pueden coexistir (ConfirmDialog sobre el principal): contador.
+let openModals = 0;
+function lockPageScroll() {
+  openModals += 1;
+  document.documentElement.classList.add('modal-open');
+}
+function unlockPageScroll() {
+  openModals = Math.max(0, openModals - 1);
+  if (openModals === 0) document.documentElement.classList.remove('modal-open');
+}
+
 export function useModalFit(open: boolean) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -15,6 +26,7 @@ export function useModalFit(open: boolean) {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
+    lockPageScroll();
     const apply = () => {
       if (!dialog.open) return; // sin abrir no hay layout que medir
       if (dialog.scrollTop !== 0) dialog.scrollTop = 0; // el scroll interno lo lleva el cuerpo
@@ -55,6 +67,7 @@ export function useModalFit(open: boolean) {
       observer.disconnect();
       window.removeEventListener('resize', apply);
       dialog.style.height = '';
+      unlockPageScroll();
     };
   }, [open]);
 

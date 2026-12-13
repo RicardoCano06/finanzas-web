@@ -93,7 +93,9 @@
      window.scrollTo y la restauración entre vistas). */
   html, body { min-height: 100dvh; }
   #root { min-height: 100dvh; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: stable; }
+/* La página de fondo queda bloqueada mientras hay un <dialog> modal abierto. */
+html.modal-open { overflow: hidden; }
 body {
   margin: 0;
   background: var(--bg-canvas);
@@ -192,7 +194,7 @@ input[type="date"], input[type="month"] { min-height: 44px; }
 
 /* Cuerpo scrolleable de los modales: contiene a sus elementos posicionados
    (sr-only), que de otro modo agrandan el área scrolleable del <dialog>. */
-[data-modal-body] { position: relative; }
+[data-modal-body] { position: relative; overscroll-behavior: contain; }
 
 /* ---- native <dialog> ---- */
 dialog { color: var(--ink-primary); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 0; max-width: 100vw; width: calc(100% - 16px); max-height: 92dvh; overflow: hidden; overflow: clip; box-shadow: var(--shadow-pop); }
