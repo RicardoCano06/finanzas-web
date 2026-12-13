@@ -176,7 +176,8 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
       </Card>
 
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-12">
-        <Card ariaLabel="Gasto por categoría" className="enter-2 xl:col-span-7 xl:self-start">
+        <div className="flex min-w-0 flex-col gap-3 sm:gap-4 xl:col-span-7">
+        <Card ariaLabel="Gasto por categoría" className="enter-2">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Gasto por categoría</h2>
             <span className="num text-xs text-[var(--ink-muted)]">{breakdown.length} categorías</span>
@@ -184,17 +185,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
           <CategoryDonutChart items={breakdown} privacy={privacy} selectedCategoryId={selectedCategoryId} onSelect={setSelectedCategoryId} />
         </Card>
 
-        <div className="flex min-w-0 flex-col gap-3 sm:gap-4 xl:col-span-5">
-          <Card ariaLabel="Gasto por día de la semana" className="enter-2">
-            <h2 className="mb-2 font-semibold">Gasto por día</h2>
-            <WeekdayBarChart data={weekdays} privacy={privacy} />
-          </Card>
-          <WalletAndFixedBreakdown wallets={wallets} fixedVsVariable={insights.fixedVsVariable} privacy={privacy} />
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-12">
-        <Card ariaLabel="#Tags del período" className="enter-2 xl:col-span-5">
+        <Card ariaLabel="#Tags del período" className="enter-2">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold"><Tag size={16} aria-hidden="true" /> #Etiquetas</h2>
             <span className="num text-xs text-[var(--ink-muted)]">{insights.tagRanking.length}</span>
@@ -215,8 +206,18 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
             </ul>
           )}
         </Card>
+        </div>
 
-        <Card ariaLabel={selectedBreakdown ? 'Detalle de ' + selectedBreakdown.name : 'Detalle de categoría'} className="enter-2 xl:col-span-7">
+        <div className="flex min-w-0 flex-col gap-3 sm:gap-4 xl:col-span-5">
+          <Card ariaLabel="Gasto por día de la semana" className="enter-2">
+            <h2 className="mb-2 font-semibold">Gasto por día</h2>
+            <WeekdayBarChart data={weekdays} privacy={privacy} />
+          </Card>
+          <WalletAndFixedBreakdown wallets={wallets} fixedVsVariable={insights.fixedVsVariable} privacy={privacy} className="xl:flex-1" />
+        </div>
+      </div>
+
+      <Card ariaLabel={selectedBreakdown ? 'Detalle de ' + selectedBreakdown.name : 'Detalle de categoría'} className="enter-2">
           {selectedBreakdown ? (
             <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -260,7 +261,6 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
             </>
           )}
         </Card>
-      </div>
 
       <p className="num text-center text-[11px] text-[var(--ink-muted)]">
         <TrendingUp size={12} className="mr-1 inline" aria-hidden="true" />

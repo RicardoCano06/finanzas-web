@@ -9,7 +9,7 @@ type SeriesKey = 'income' | 'expense' | 'savings';
 const KEYS: SeriesKey[] = ['income', 'expense', 'savings'];
 const LABELS: Record<SeriesKey, string> = { income: 'Ingresos', expense: 'Gastos', savings: 'Ahorro' };
 
-const PAD_LEFT = 52;
+const PAD_LEFT = 66;
 const PAD_RIGHT = 8;
 const PAD_TOP = 18;
 const PAD_BOTTOM = 38;

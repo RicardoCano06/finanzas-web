@@ -40,7 +40,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
   }
 
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-start">
+    <div className="flex flex-col gap-4 md:flex-row md:items-center">
       <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
         <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
           <g transform={'rotate(-90 ' + CENTER + ' ' + CENTER + ')'}>

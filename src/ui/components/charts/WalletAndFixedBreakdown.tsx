@@ -1,4 +1,5 @@
 import type { FixedVsVariable, WalletSpendStat } from '../../../domain/analytics.ts';
+import { cn } from '../../cn.ts';
 import { formatGuarani, formatPercent } from '../../../domain/formatters.ts';
 
 function walletColor(kind: WalletSpendStat['kind'], index: number): string {
@@ -15,13 +16,14 @@ function pctWidth(value: number): string {
  * Gasto por billetera y estructura fijos/variables en HTML/CSS.
  * Sin coordenadas SVG: la tarjeta crece con 1..N billeteras y nunca recorta texto.
  */
-export function WalletAndFixedBreakdown({ wallets, fixedVsVariable, privacy }: {
+export function WalletAndFixedBreakdown({ wallets, fixedVsVariable, privacy, className }: {
   wallets: WalletSpendStat[];
   fixedVsVariable: FixedVsVariable;
   privacy: boolean;
+  className?: string;
 }) {
   return (
-    <section aria-label="Billeteras y estructura del gasto" className="flex h-auto w-full min-w-0 flex-col gap-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+    <section aria-label="Billeteras y estructura del gasto" className={cn('flex h-auto w-full min-w-0 flex-col justify-between gap-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5', className)}>
       <div className="flex flex-col gap-3">
         <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">Gasto por billetera</h2>
         {wallets.length === 0 ? (
