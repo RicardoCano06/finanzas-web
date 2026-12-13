@@ -42,6 +42,8 @@ export function useModalFit(open: boolean) {
     };
 
     // medir recién abierto (showModal corre en otro effect): primer frame + RO
+    const keepAtTop = () => { if (dialog.scrollTop !== 0) dialog.scrollTop = 0; };
+    dialog.addEventListener('scroll', keepAtTop, { passive: true });
     const frame = requestAnimationFrame(apply);
     const observer = new ResizeObserver(apply);
     const body = dialog.querySelector('[data-modal-body]');
@@ -49,6 +51,7 @@ export function useModalFit(open: boolean) {
     window.addEventListener('resize', apply);
     return () => {
       cancelAnimationFrame(frame);
+      dialog.removeEventListener('scroll', keepAtTop);
       observer.disconnect();
       window.removeEventListener('resize', apply);
       dialog.style.height = '';
