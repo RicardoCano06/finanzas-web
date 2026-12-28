@@ -17,29 +17,27 @@ function prefersReducedMotion(): boolean {
  */
 export function useCountUp(target: number, options: { duration?: number; skip?: boolean } = {}): number {
   const { duration = 900, skip = false } = options;
-  const [displayed, setDisplayed] = useState(() => (skip || prefersReducedMotion() ? target : 0));
-  const displayedRef = useRef(displayed);
-  displayedRef.current = displayed;
+  const [displayed, setDisplayed] = useState(0);
+  const previousRef = useRef(0);
+  useEffect(() => { previousRef.current = displayed; });
+
+  const instant = skip || prefersReducedMotion();
 
   useEffect(() => {
-    if (skip || prefersReducedMotion()) {
-      setDisplayed(target);
-      return;
-    }
+    if (instant) return;
     let frame = 0;
     let start: number | null = null;
-    const from = displayedRef.current;
+    const from = previousRef.current;
     const tick = (now: number) => {
       if (start === null) start = now;
       const t = duration > 0 ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
       const value = Math.round(from + (target - from) * easeOutExpo(t));
-      displayedRef.current = value;
       setDisplayed(value);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [target, skip, duration]);
+  }, [target, skip, duration, instant]);
 
-  return displayed;
+  return instant ? target : displayed;
 }

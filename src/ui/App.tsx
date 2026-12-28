@@ -378,11 +378,13 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
             {error ? <p role="alert" className="badge badge-negative mb-4 flex w-full rounded-xl p-3 text-sm" style={{ whiteSpace: 'normal' }}>{error}</p> : null}
             {loading && !snapshot ? <p className="text-[var(--ink-secondary)]">Cargando tus datos…</p> : null}
 
-            {view === 'dashboard' ? <DashboardView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} onOpenAnalytics={() => setView('analytics')} onOpenHistory={() => setView('history')} /> : null}
-            {view === 'analytics' ? <AnalyticsView month={safeMonth} privacy={privacy} onOpenHistory={() => setView('history')} /> : null}
-            {view === 'history' ? <HistoryView month={safeMonth} privacy={privacy} /> : null}
-            {view === 'documents' ? <DocumentsView month={safeMonth} privacy={privacy} /> : null}
-            {view === 'settings' ? <SettingsAndBackupView pin={pin} /> : null}
+            <div key={view} className="reveal">
+              {view === 'dashboard' ? <DashboardView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} onOpenAnalytics={() => setView('analytics')} onOpenHistory={() => setView('history')} /> : null}
+              {view === 'analytics' ? <AnalyticsView month={safeMonth} privacy={privacy} onOpenHistory={() => setView('history')} /> : null}
+              {view === 'history' ? <HistoryView month={safeMonth} privacy={privacy} /> : null}
+              {view === 'documents' ? <DocumentsView month={safeMonth} privacy={privacy} /> : null}
+              {view === 'settings' ? <SettingsAndBackupView pin={pin} /> : null}
+            </div>
           </main>
         </div>
       </div>

@@ -181,7 +181,7 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="stat-label">Resumen del mes · saldo disponible real</h1>
-            <p className="num mt-2 text-[clamp(34px,5vw,44px)] font-semibold leading-none tracking-tight"><Money amount={metrics.availableBudget} masked={privacy} /></p>
+            <p className="num mt-2 text-[clamp(34px,5vw,44px)] font-semibold leading-none tracking-tight"><Money amount={metrics.availableBudget} masked={privacy} animated /></p>
             <p className="num mt-2.5 text-xs text-[var(--ink-muted)]">Después de fijos: <Money amount={metrics.availableAfterPendingRecurring} masked={privacy} /> · {paceLine}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -202,7 +202,7 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
           {breakdown.map((item) => (
             <div key={item.label} className="flex flex-col gap-0.5 border-l-2 pl-2.5" style={{ borderColor: item.swatch }}>
               <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">{item.label}</dt>
-              <dd className="text-sm font-semibold"><Money amount={item.value} masked={privacy} signed={item.signed} /></dd>
+              <dd className="text-sm font-semibold"><Money amount={item.value} masked={privacy} signed={item.signed} animated /></dd>
             </div>
           ))}
         </dl>

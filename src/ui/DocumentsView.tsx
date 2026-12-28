@@ -123,15 +123,15 @@ export function DocumentsView({ month, privacy }: { month: string; privacy: bool
           <p className="truncate text-xs text-[var(--ink-secondary)]">{formatMonthYearPY(filterMonth)}</p>
         </KpiCard>
         <KpiCard label="Total documentado" icon={<Paperclip size={14} aria-hidden="true" />}>
-          <Money amount={totals.total} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
+          <Money amount={totals.total} masked={privacy} animated className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Suma de totales</p>
         </KpiCard>
         <KpiCard label="IVA 10" icon={<Search size={14} aria-hidden="true" />}>
-          <Money amount={totals.iva_10} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
+          <Money amount={totals.iva_10} masked={privacy} animated className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Crédito fiscal 10 %</p>
         </KpiCard>
         <KpiCard label="IVA 5" icon={<Search size={14} aria-hidden="true" />}>
-          <Money amount={totals.iva_5} masked={privacy} className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
+          <Money amount={totals.iva_5} masked={privacy} animated className="text-[22px] font-semibold leading-none tracking-tight sm:text-[26px]" />
           <p className="text-xs text-[var(--ink-secondary)]">Crédito fiscal 5 %</p>
         </KpiCard>
       </div>

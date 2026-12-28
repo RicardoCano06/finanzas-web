@@ -147,19 +147,19 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
 
       <div className="enter-1 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
         <KpiCard label={'Gasto · ' + config.label.toLowerCase()} icon={<Wallet size={14} aria-hidden="true" />}>
-          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-negative)] sm:text-[26px] xl:text-[30px]"><Money amount={totalExpense} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-negative)] sm:text-[26px] xl:text-[30px]"><Money amount={totalExpense} masked={privacy} animated /></p>
           <DeltaBadge value={expenseDelta} lowerIsBetter />
         </KpiCard>
         <KpiCard label="Promedio mensual" icon={<CalendarRange size={14} aria-hidden="true" />}>
-          <p className="num text-[22px] font-semibold leading-none tracking-tight sm:text-[26px] xl:text-[30px]"><Money amount={averageMonthlyExpense} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight sm:text-[26px] xl:text-[30px]"><Money amount={averageMonthlyExpense} masked={privacy} animated /></p>
           <p className="text-[11px] text-[var(--ink-muted)]">Sobre {config.months} {config.months === 1 ? 'mes' : 'meses'} del período</p>
         </KpiCard>
         <KpiCard label="Ahorro del período" icon={<Layers size={14} aria-hidden="true" />}>
-          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-positive)] sm:text-[26px] xl:text-[30px]"><Money amount={totalSavings} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-positive)] sm:text-[26px] xl:text-[30px]"><Money amount={totalSavings} masked={privacy} animated /></p>
           <DeltaBadge value={savingsDelta} />
         </KpiCard>
         <KpiCard label="Gastos hormiga" icon={<Flame size={14} aria-hidden="true" />}>
-          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-warning)] sm:text-[26px] xl:text-[30px]"><Money amount={insights.antSummary.total} masked={privacy} /></p>
+          <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-warning)] sm:text-[26px] xl:text-[30px]"><Money amount={insights.antSummary.total} masked={privacy} animated /></p>
           <p className="num text-[11px] text-[var(--ink-secondary)]">{insights.antSummary.count} movimientos · {formatPercent(insights.antSummary.percentage)} del gasto</p>
         </KpiCard>
       </div>

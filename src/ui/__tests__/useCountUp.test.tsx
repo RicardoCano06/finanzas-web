@@ -72,11 +72,11 @@ describe('useCountUp', () => {
       act(() => { raf.advance(100); });
       partial.push(result.current);
     }
-    expect(partial[0]).toBeGreaterThan(0);
-    expect(partial[0]).toBeLessThan(1_000);
-    expect(partial[1]).toBeGreaterThanOrEqual(partial[0]);
-    expect(partial[1]).toBeLessThan(1_000);
-    expect(partial[2]).toBeLessThan(1_000);
+    expect(partial[0]!).toBeGreaterThan(0);
+    expect(partial[0]!).toBeLessThan(1_000);
+    expect(partial[1]!).toBeGreaterThanOrEqual(partial[0]!);
+    expect(partial[1]!).toBeLessThan(1_000);
+    expect(partial[2]!).toBeLessThan(1_000);
     runFrames();
     expect(result.current).toBe(1_000);
     expect(raf.callbacks.size).toBe(0);
