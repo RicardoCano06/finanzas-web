@@ -90,7 +90,7 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
     const backup = exportBackup(snap, new Date().toISOString());
     download(`weno-vank-${todayAsuncionIso()}.json`, JSON.stringify(backup, null, 2), 'application/json');
   }
-  function exportCsv() { download(`movimientos-${todayAsuncionIso()}.csv`, exportTransactionsCsv(snapshot.transactions), 'text/csv;charset=utf-8'); }
+  function exportCsv() { download(`movimientos-${todayAsuncionIso()}.csv`, exportTransactionsCsv(snapshot), 'text/csv;charset=utf-8'); }
   async function importJson(file: File) {
     setImportErr(null);
     const text = await file.text();

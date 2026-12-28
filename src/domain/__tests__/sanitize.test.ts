@@ -144,7 +144,15 @@ describe('exportTransactionsCsv', () => {
       created_at: '2026-12-07T00:00:00.000Z',
       updated_at: '2026-12-07T00:00:00.000Z',
     } satisfies Transaction;
-    const csv = exportTransactionsCsv([tx]);
+    const csv = exportTransactionsCsv({
+      profile: {
+        id: UUID, display_name: 'X', default_monthly_income: 0, default_monthly_savings: 0,
+        ant_expense_threshold: 0, tracking_start_month: '2026-01-01', role: 'admin',
+        onboarding_completed: true, created_at: tx.created_at, updated_at: tx.updated_at,
+      },
+      accounts: [], categories: [], savings_goals: [], recurring_expenses: [],
+      quick_shortcuts: [], receivables: [], transactions: [tx],
+    });
     expect(csv).toContain("'=SUM(A1:A5)");
     expect(csv).toContain("'@cmd");
   });

@@ -25,6 +25,12 @@ export function formatGuarani(amount: number, options: { signed?: boolean; priva
   return sign + GUARANI_SYMBOL + ' ' + groupThousands(rounded);
 }
 
+/** Número entero con separador de miles es-PY (punto), sin símbolo ni signo. */
+export function formatThousands(value: number): string {
+  const rounded = Number.isFinite(value) ? Math.round(value) : 0;
+  return (rounded < 0 ? '-' : '') + groupThousands(rounded);
+}
+
 function trimDecimal(value: number): string {
   return value.toFixed(1).replace('.', ',').replace(/,0$/, '');
 }
