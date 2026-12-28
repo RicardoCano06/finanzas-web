@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Wallet, Tag, Zap, Lock, Download, Upload, ShieldCheck, Palette, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Wallet, Tag, Zap, Lock, Download, Upload, ShieldCheck, Palette, Plus, Pencil, Trash2, Sparkles } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Card } from './components/Card.tsx';
 import { Button } from './components/Button.tsx';
@@ -9,6 +9,7 @@ import { AccountDialog, CategoryDialog, ShortcutDialog } from './components/Enti
 import { ConfirmDialog } from './components/FormDialog.tsx';
 import { AdminInviteCard } from './components/AdminInviteCard.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { MotionToggle } from './components/MotionToggle.tsx';
 import { todayAsuncionIso } from '../domain/formatters.ts';
 import { exportBackup, exportTransactionsCsv, importBackupFromJson } from '../domain/backup.ts';
 import type { Account, Category, FinanceSnapshot, QuickShortcut } from '../domain/types.ts';
@@ -189,6 +190,9 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Palette size={18} aria-hidden="true" /> Apariencia</h2>
         <p className="mb-3 text-sm text-[var(--ink-secondary)]">Tema oscuro carbón o claro papel. La elección se guarda en este dispositivo.</p>
         <ThemeToggle variant="segmented" />
+        <h3 className="mb-1 mt-5 flex items-center gap-2 font-semibold"><Sparkles size={18} aria-hidden="true" /> Animaciones</h3>
+        <p className="mb-3 text-sm text-[var(--ink-secondary)]">Entradas de gráficos, contadores y transiciones de vistas.</p>
+        <MotionToggle />
       </Card>
 
       {/* PIN */}

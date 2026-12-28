@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { animationsDisabled } from './motion.ts';
 
 /** Curva exp-out: arranque acelerado, asentamiento suave. */
 function easeOutExpo(t: number): number {
   return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
@@ -21,7 +17,7 @@ export function useCountUp(target: number, options: { duration?: number; skip?: 
   const previousRef = useRef(0);
   useEffect(() => { previousRef.current = displayed; });
 
-  const instant = skip || prefersReducedMotion();
+  const instant = skip || animationsDisabled();
 
   useEffect(() => {
     if (instant) return;

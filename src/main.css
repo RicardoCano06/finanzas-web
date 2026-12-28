@@ -152,9 +152,13 @@ h1, h2, h3, h4 { text-wrap: balance; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  .enter, .enter-1, .enter-2 { animation: none !important; }
+  html:not([data-motion='full']) *, html:not([data-motion='full']) *::before, html:not([data-motion='full']) *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  html:not([data-motion='full']) .enter, html:not([data-motion='full']) .enter-1, html:not([data-motion='full']) .enter-2 { animation: none !important; }
 }
+
+/* elección explícita en Ajustes: 'reduced' colapsa aunque el sistema no lo pida */
+html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-motion='reduced'] *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+html[data-motion='reduced'] .enter, html[data-motion='reduced'] .enter-1, html[data-motion='reduced'] .enter-2 { animation: none !important; }
 
 /* inputs nativos de fecha/mes con altura táctil real */
 input[type="date"], input[type="month"] { min-height: 44px; }

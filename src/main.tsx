@@ -1,10 +1,12 @@
 import { initTheme } from './ui/theme.ts';
+import { initMotion } from './ui/motion.ts';
 import { parseAuthRecoveryUrl } from './domain/authRecovery.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './main.css';
 
 initTheme();
+initMotion();
 
 // PWA autoUpdate: si un SW nuevo toma el control, recargar una sola vez
 // para servir el bundle nuevo. En la primera visita no recarga.

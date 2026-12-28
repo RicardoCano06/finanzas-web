@@ -20,6 +20,7 @@ import { Button } from './components/Button.tsx';
 import { Money } from './components/Money.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { MonthPicker } from './components/MonthPicker.tsx';
+import { subscribeMotion } from './motion.ts';
 import type { AuthAdapter, DocumentAdapter, FinanceRepositoryPort, InviteAdapter, PinAdapter } from './ports.ts';
 import { addMonths, computeAccountBalances, computeGoalProgress, normalizeMonth } from '../domain/ledger.ts';
 import { formatMonthYearPY, formatPercent, todayAsuncionIso } from '../domain/formatters.ts';
@@ -66,6 +67,10 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
   const [month, setMonth] = useState<string>(readInitialMonth);
   const [view, setView] = useState<View>(readInitialView);
   const [modalOpen, setModalOpen] = useState(false);
+  // cambia la preferencia de animaciones → se remonta la vista actual y la nueva
+  // elección se aplica al instante (los gráficos re-entran coreografiados)
+  const [motionEpoch, setMotionEpoch] = useState(0);
+  useEffect(() => subscribeMotion(() => setMotionEpoch((epoch) => epoch + 1)), []);
 
   const walletBalances = useMemo(() => snapshot
     ? computeAccountBalances(snapshot.accounts.filter((a) => !a.is_archived), snapshot.transactions)
@@ -378,7 +383,7 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
             {error ? <p role="alert" className="badge badge-negative mb-4 flex w-full rounded-xl p-3 text-sm" style={{ whiteSpace: 'normal' }}>{error}</p> : null}
             {loading && !snapshot ? <p className="text-[var(--ink-secondary)]">Cargando tus datos…</p> : null}
 
-            <div key={view} className="reveal">
+            <div key={view + '-' + motionEpoch} className="reveal">
               {view === 'dashboard' ? <DashboardView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} onOpenAnalytics={() => setView('analytics')} onOpenHistory={() => setView('history')} /> : null}
               {view === 'analytics' ? <AnalyticsView month={safeMonth} privacy={privacy} onOpenHistory={() => setView('history')} /> : null}
               {view === 'history' ? <HistoryView month={safeMonth} privacy={privacy} /> : null}
