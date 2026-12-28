@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { MonthlyTrendPoint } from '../../../domain/analytics.ts';
 import { formatGuarani, formatMonthYearPY } from '../../../domain/formatters.ts';
 import { ChartTooltip } from './ChartTooltip.tsx';
@@ -68,12 +68,13 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
           aria-label={'Tendencia de los últimos ' + data.length + ' meses'}
         >
           {gridValues.map((ratio) => (
-            <g key={ratio}>
+            <g key={ratio} className="chart-grid">
               <line x1={PAD_LEFT} x2={PAD_LEFT + plotWidth} y1={y(max * ratio)} y2={y(max * ratio)} stroke={CHART.grid} strokeWidth={1} />
               <text x={PAD_LEFT - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
             </g>
           ))}
 
+          <g key={data.map((point) => point.month).join('|')}>
           {data.map((point, index) => {
             const groupX = PAD_LEFT + index * band + (band - groupWidth) / 2;
             let slot = 0;
@@ -95,6 +96,8 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
                       rx={2}
                       fill={SERIES_COLORS[key]}
                       opacity={active === null || active === index ? 1 : 0.4}
+                      className="chart-bar"
+                      style={{ '--i': index * KEYS.length + slot - 1 } as CSSProperties}
                     />
                   );
                 })}
@@ -121,6 +124,7 @@ export function MonthlyTrendBarChart({ data, privacy }: { data: MonthlyTrendPoin
               </g>
             );
           })}
+          </g>
         </svg>
 
         {activePoint ? (

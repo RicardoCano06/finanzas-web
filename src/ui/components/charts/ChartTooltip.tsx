@@ -40,7 +40,7 @@ export function ChartTooltip({ x, y, children }: { x: number; y: number; childre
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute z-20 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)]/95 px-2.5 py-1.5 text-xs text-[var(--ink-primary)] shadow-xl shadow-black/40 backdrop-blur whitespace-nowrap tabular-nums"
+      className="tooltip-in pointer-events-none absolute z-20 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)]/95 px-2.5 py-1.5 text-xs text-[var(--ink-primary)] shadow-xl shadow-black/40 backdrop-blur whitespace-nowrap tabular-nums"
       style={position}
     >
       {children}

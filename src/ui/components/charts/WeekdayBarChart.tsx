@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { WeekdayStat } from '../../../domain/analytics.ts';
 import { formatGuarani } from '../../../domain/formatters.ts';
 import { ChartTooltip } from './ChartTooltip.tsx';
@@ -36,12 +36,13 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
           aria-label={'Gasto por día de la semana. Día más costoso: ' + (hasData ? data[peak]?.label : 'sin datos')}
         >
           {gridValues.map((ratio) => (
-            <g key={ratio}>
+            <g key={ratio} className="chart-grid">
               <line x1={PAD_LEFT} x2={PAD_LEFT + plotWidth} y1={y(max * ratio)} y2={y(max * ratio)} stroke={CHART.grid} strokeWidth={1} />
               <text x={PAD_LEFT - 8} y={y(max * ratio) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(max * ratio, privacy)}</text>
             </g>
           ))}
 
+          <g key={data.map((day) => Math.round(day.totalAmount)).join('-')}>
           {data.map((day, index) => {
             const barHeight = Math.max(0, (day.totalAmount / max) * plotHeight);
             const barX = PAD_LEFT + index * band + (band - barWidth) / 2;
@@ -57,9 +58,11 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
                   rx={3}
                   fill={isPeak ? CHART.accent : CHART.barMuted}
                   opacity={dimmed ? 0.45 : 1}
+                  className="chart-bar"
+                  style={{ '--i': index } as CSSProperties}
                 />
                 <text x={barX + barWidth / 2} y={height - 12} textAnchor="middle" fontSize={14} fill={isPeak ? CHART.ink : CHART.axis}>{day.label}</text>
-                {isPeak ? <text x={barX + barWidth / 2} y={PAD_TOP + plotHeight - barHeight - 5} textAnchor="middle" fontSize={13} fill={CHART.accent} className="tabular">{formatAxis(day.totalAmount, privacy)}</text> : null}
+                {isPeak ? <text x={barX + barWidth / 2} y={PAD_TOP + plotHeight - barHeight - 5} textAnchor="middle" fontSize={13} fill={CHART.accent} className="peak-label tabular">{formatAxis(day.totalAmount, privacy)}</text> : null}
                 <g
                   tabIndex={0}
                   role="button"
@@ -82,6 +85,7 @@ export function WeekdayBarChart({ data, privacy }: { data: WeekdayStat[]; privac
               </g>
             );
           })}
+          </g>
         </svg>
 
         {activeDay ? (

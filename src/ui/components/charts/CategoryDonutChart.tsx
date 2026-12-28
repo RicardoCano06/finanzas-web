@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { CategoryBreakdownItem } from '../../../domain/analytics.ts';
 import { formatGuarani, formatPercent } from '../../../domain/formatters.ts';
+import { useCountUp } from '../../useCountUp.ts';
 import { cn } from '../../cn.ts';
 
 const SIZE = 200;
@@ -23,7 +24,9 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const total = items.reduce((sum, item) => sum + item.amount, 0);
+  const countedTotal = useCountUp(total, { skip: privacy });
   let offset = 0;
+  const segmentsKey = items.map((item) => (item.categoryId ?? '__none__') + ':' + Math.round(item.amount)).join('|');
 
   if (items.length === 0) {
     return (
@@ -43,7 +46,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
     <div className="flex flex-col gap-4 md:flex-row md:items-center">
       <div className="mx-auto h-44 w-44 shrink-0 sm:h-48 sm:w-48">
         <svg viewBox={'0 0 ' + SIZE + ' ' + SIZE} className="h-full w-full" aria-hidden="true">
-          <g transform={'rotate(-90 ' + CENTER + ' ' + CENTER + ')'}>
+          <g transform={'rotate(-90 ' + CENTER + ' ' + CENTER + ')'} key={segmentsKey} style={{ '--donut-circ': CIRC } as CSSProperties}>
             {items.map((item, index) => {
               const dash = (item.percentage / 100) * CIRC;
               const gap = dash > 4 ? 2.5 : 0;
@@ -64,7 +67,8 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
                   strokeDasharray={Math.max(0, dash - gap) + ' ' + CIRC}
                   strokeDashoffset={-segmentOffset}
                   opacity={dimmed ? 0.3 : hovered === null || hovered === index ? 1 : 0.55}
-                  className="cursor-pointer transition-opacity"
+                  className="donut-seg cursor-pointer transition-opacity"
+                  style={{ '--i': index } as CSSProperties}
                   onMouseEnter={() => setHovered(index)}
                   onMouseLeave={() => setHovered(null)}
                   onClick={() => onSelect(selected ? null : (item.categoryId ?? '__none__'))}
@@ -74,7 +78,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
             })}
           </g>
           <text x={CENTER} y={CENTER - 7} textAnchor="middle" fontSize={13} fill="var(--ink-secondary)">Total gastos</text>
-          <text x={CENTER} y={CENTER + 15} textAnchor="middle" fontSize={(() => { const label = formatGuarani(total, { privacy }); return label.length > 13 ? 11 : label.length > 10 ? 13 : 16; })()} fontWeight={600} fill="var(--ink-primary)" className="tabular">{formatGuarani(total, { privacy })}</text>
+          <text x={CENTER} y={CENTER + 15} textAnchor="middle" fontSize={(() => { const label = formatGuarani(total, { privacy }); return label.length > 13 ? 11 : label.length > 10 ? 13 : 16; })()} fontWeight={600} fill="var(--ink-primary)" className="tabular">{formatGuarani(countedTotal, { privacy })}</text>
         </svg>
       </div>
 
@@ -103,7 +107,7 @@ export function CategoryDonutChart({ items, privacy, selectedCategoryId, onSelec
                 </span>
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                    <span className="block h-full rounded-full" style={{ width: item.percentage + '%', backgroundColor: color }} />
+                    <span className="grow-x block h-full rounded-full" style={{ width: item.percentage + '%', backgroundColor: color, '--i': index } as CSSProperties} />
                   </span>
                   <span className="num shrink-0 whitespace-nowrap text-xs text-[var(--ink-secondary)]">{formatGuarani(item.amount, { privacy })}</span>
                 </span>

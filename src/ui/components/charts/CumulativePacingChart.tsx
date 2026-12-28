@@ -80,17 +80,19 @@ export function CumulativePacingChart({ series, privacy }: { series: DailyCumula
           {gridValues.map((ratio) => {
             const value = max * ratio;
             return (
-              <g key={ratio}>
+              <g key={ratio} className="chart-grid">
                 <line x1={PAD_LEFT} x2={PAD_LEFT + plotWidth} y1={y(value)} y2={y(value)} stroke={CHART.grid} strokeWidth={1} />
                 <text x={PAD_LEFT - 8} y={y(value) + 4} textAnchor="end" fontSize={14} fill={CHART.axis} className="tabular">{formatAxis(value, privacy)}</text>
               </g>
             );
           })}
 
-          <path d={ideal} fill="none" stroke={CHART.ideal} strokeWidth={1.5} strokeDasharray="5 5" />
-          {area ? <path d={area} fill="url(#cumulative-area)" /> : null}
-          {line ? <path d={line} fill="none" stroke={CHART.accent} strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" /> : null}
-          {lastVisible ? <circle cx={x(lastVisible.day)} cy={y(lastVisible.cumulativeExpense)} r={3.5} fill={CHART.accent} stroke="var(--bg-surface)" strokeWidth={1.5} /> : null}
+          <g key={series.month + '-' + series.elapsedDays}>
+            <path d={ideal} fill="none" stroke={CHART.ideal} strokeWidth={1.5} strokeDasharray="5 5" className="fade-in-delayed" />
+            {area ? <path d={area} fill="url(#cumulative-area)" className="fade-in-delayed" /> : null}
+            {line ? <path d={line} fill="none" stroke={CHART.accent} strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="draw-line" /> : null}
+            {lastVisible ? <circle cx={x(lastVisible.day)} cy={y(lastVisible.cumulativeExpense)} r={3.5} fill={CHART.accent} stroke="var(--bg-surface)" strokeWidth={1.5} className="point-pop" /> : null}
+          </g>
 
           {activePoint ? (
             <g>

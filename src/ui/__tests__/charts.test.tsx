@@ -74,4 +74,37 @@ describe('gráficos SVG responsive', () => {
     expect(svg?.getAttribute('viewBox')).toBe('0 0 200 200');
     expect(svg?.getAttribute('preserveAspectRatio')).toBeNull();
   });
+
+  it('las barras de tendencia y weekdays llevan la animación de crecimiento', () => {
+    const trend = render(<MonthlyTrendBarChart data={monthlyTrend} privacy={false} />);
+    expect(trend.container.querySelectorAll('.chart-bar').length).toBeGreaterThan(0);
+    expect(trend.container.querySelector('.chart-grid')).toBeTruthy();
+    cleanup();
+
+    const weekday = render(<WeekdayBarChart data={weekdayStats} privacy={false} />);
+    expect(weekday.container.querySelectorAll('.chart-bar').length).toBe(7);
+    expect(weekday.container.querySelector('.peak-label')).toBeTruthy();
+  });
+
+  it('los segmentos del donut se dibujan en secuencia y la curva se traza', () => {
+    const donut = render(
+      <CategoryDonutChart
+        items={[
+          { categoryId: 'cat-1', name: 'Comida', color: '#000', amount: 60_000, percentage: 60, transactionCount: 3, previousAmount: 50_000, deltaPercentage: 20 },
+          { categoryId: 'cat-2', name: 'Transporte', color: '#111', amount: 40_000, percentage: 40, transactionCount: 2, previousAmount: 0, deltaPercentage: null },
+        ]}
+        privacy={false}
+        selectedCategoryId={null}
+        onSelect={() => undefined}
+      />,
+    );
+    expect(donut.container.querySelectorAll('.donut-seg').length).toBe(2);
+    expect(donut.container.querySelectorAll('.grow-x').length).toBe(2);
+    cleanup();
+
+    const pacing = render(<CumulativePacingChart series={cumulativeSeries} privacy={false} />);
+    expect(pacing.container.querySelector('.draw-line')).toBeTruthy();
+    expect(pacing.container.querySelectorAll('.fade-in-delayed').length).toBeGreaterThan(0);
+    expect(pacing.container.querySelector('.point-pop')).toBeTruthy();
+  });
 });

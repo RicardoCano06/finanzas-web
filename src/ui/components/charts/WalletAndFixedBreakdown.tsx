@@ -1,4 +1,5 @@
 import type { FixedVsVariable, WalletSpendStat } from '../../../domain/analytics.ts';
+import type { CSSProperties } from 'react';
 import { cn } from '../../cn.ts';
 import { formatGuarani, formatPercent } from '../../../domain/formatters.ts';
 
@@ -37,7 +38,7 @@ export function WalletAndFixedBreakdown({ wallets, fixedVsVariable, privacy, cla
                   <span className="num shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[var(--ink-primary)]">{formatGuarani(wallet.amount, { privacy })}</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                  <div className="h-full rounded-full transition-[width]" style={{ width: pctWidth(wallet.percentage), backgroundColor: walletColor(wallet.kind, index) }} />
+                  <div className="grow-x h-full rounded-full transition-[width]" style={{ width: pctWidth(wallet.percentage), backgroundColor: walletColor(wallet.kind, index), '--i': index } as CSSProperties} />
                 </div>
                 <p className="num text-xs tabular-nums text-[var(--ink-secondary)]">
                   {wallet.count} {wallet.count === 1 ? 'operación' : 'operaciones'} · {formatPercent(wallet.percentage)}
@@ -52,10 +53,10 @@ export function WalletAndFixedBreakdown({ wallets, fixedVsVariable, privacy, cla
         <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">Estructura del gasto</h2>
         <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           {fixedVsVariable.fixedPercentage > 0 ? (
-            <span className="h-full bg-[var(--ink-primary)]" style={{ width: pctWidth(fixedVsVariable.fixedPercentage) }} aria-hidden="true" />
+            <span className="grow-x h-full bg-[var(--ink-primary)]" style={{ width: pctWidth(fixedVsVariable.fixedPercentage), '--i': 0 } as CSSProperties} aria-hidden="true" />
           ) : null}
           {fixedVsVariable.variablePercentage > 0 ? (
-            <span className="h-full bg-[var(--chart-4)]" style={{ width: pctWidth(fixedVsVariable.variablePercentage) }} aria-hidden="true" />
+            <span className="grow-x h-full bg-[var(--chart-4)]" style={{ width: pctWidth(fixedVsVariable.variablePercentage), '--i': 1 } as CSSProperties} aria-hidden="true" />
           ) : null}
         </div>
         <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
