@@ -152,7 +152,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .enter, .enter-1, .enter-2 { animation: none !important; }
 }
 
@@ -194,10 +194,61 @@ input[type="date"], input[type="month"] { min-height: 44px; }
 }
 
 /* entrada única al montar (se respeta prefers-reduced-motion) */
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.enter { animation: rise 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-.enter-1 { animation: rise 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: 40ms; }
-.enter-2 { animation: rise 280ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: 90ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.enter { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-1 { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: 40ms; }
+.enter-2 { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: 90ms; }
+
+/* ---- sistema de motion premium ----------------------------------------
+   Un solo lenguaje: curva "exp out" de dashboards de referencia, entradas
+   escalonadas y gráficos que se dibujan. Solo transform/opacity/dash;
+   nunca layout. prefers-reduced-motion apaga todo el bloque global. */
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 500ms;
+  --dur-chart: 700ms;
+  --dur-draw: 1100ms;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes donutSweep { from { stroke-dasharray: 0 var(--donut-circ, 402.12); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* entrada de vistas y bloques, escalonada con --stagger inline */
+.reveal { animation: rise 500ms var(--ease-out-expo) both; animation-delay: var(--stagger, 0ms); }
+
+/* barras SVG: crecen desde su base en cascada (--i = índice de la barra) */
+.chart-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: barGrow var(--dur-chart) var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* grillas y etiquetas auxiliares aparecen primero, discretas */
+.chart-grid { animation: fadeIn var(--dur-slow) ease both; }
+.peak-label { animation: fadeIn var(--dur-base) ease 550ms both; }
+
+/* donut: cada segmento se dibuja en secuencia (--i = índice del segmento) */
+.donut-seg { animation: donutSweep var(--dur-chart) var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* curva que se traza progresivamente (con pathLength="1" en el path) */
+.draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine var(--dur-draw) var(--ease-out-expo) 180ms forwards; }
+
+/* área y ritmo ideal aparecen cuando la curva termina de dibujarse */
+.fade-in-delayed { animation: fadeIn var(--dur-slow) ease 750ms both; }
+.point-pop { transform-box: fill-box; transform-origin: center; animation: popIn 260ms var(--ease-out-expo) 1150ms both; }
+
+/* barras de progreso HTML: llenan de izquierda a derecha en cascada */
+.grow-x { transform-origin: left center; animation: growX var(--dur-slow) var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* tooltip de gráficos: solo opacity (el transform inline es de posición) */
+.tooltip-in { animation: fadeIn 140ms ease both; }
+
+/* modales: entrada puramente visual; la altura medida no se toca */
+dialog[open] { animation: dialogIn 260ms var(--ease-out-expo); }
+dialog[open]::backdrop { animation: fadeIn 200ms ease; }
 
 /* Cuerpo scrolleable de los modales: contiene a sus elementos posicionados
    (sr-only), que de otro modo agrandan el área scrolleable del <dialog>. */
