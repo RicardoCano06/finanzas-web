@@ -15,6 +15,8 @@ import {
   DocumentMetadataUpdateInputSchema,
   NewFinancialDocumentSchema,
   NewTransactionSchema,
+  ProfileSchema,
+  ProfileUpdateInputSchema,
   RecurringExpenseInputSchema,
   SavingsGoalInputSchema,
 } from '../schemas.ts';
@@ -148,7 +150,7 @@ describe('exportTransactionsCsv', () => {
       profile: {
         id: UUID, display_name: 'X', default_monthly_income: 0, default_monthly_savings: 0,
         ant_expense_threshold: 0, tracking_start_month: '2026-01-01', role: 'admin',
-        onboarding_completed: true, created_at: tx.created_at, updated_at: tx.updated_at,
+        onboarding_completed: true, pink_mode: false, created_at: tx.created_at, updated_at: tx.updated_at,
       },
       accounts: [], categories: [], savings_goals: [], recurring_expenses: [],
       quick_shortcuts: [], receivables: [], transactions: [tx],
@@ -159,6 +161,21 @@ describe('exportTransactionsCsv', () => {
 });
 
 describe('esquemas Zod con texto saneado', () => {
+  it('ProfileSchema tolera respaldos viejos sin pink_mode y por defecto es false', () => {
+    const legacy = {
+      id: UUID, display_name: 'X', default_monthly_income: 0, default_monthly_savings: 0,
+      ant_expense_threshold: 0, tracking_start_month: '2026-01-01', role: 'admin',
+      onboarding_completed: true, created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z',
+    };
+    const parsed = ProfileSchema.parse(legacy);
+    expect(parsed.pink_mode).toBe(false);
+    const granted = ProfileSchema.parse({ ...legacy, pink_mode: true });
+    expect(granted.pink_mode).toBe(true);
+    // el parche de perfil nunca transporta pink_mode (Zod la elimina; la DB además lo bloquea)
+    const patched = ProfileUpdateInputSchema.parse({ pink_mode: true, display_name: 'X' });
+    expect('pink_mode' in patched).toBe(false);
+  });
+
   it('rechazan nombres compuestos solo por espacios o invisibles', () => {
     const blank = '   \u200B  ';
     expect(AccountInputSchema.safeParse({ name: blank, kind: 'cash', initial_balance: 0, color: '#10b981' }).success).toBe(false);

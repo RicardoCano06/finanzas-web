@@ -8,6 +8,7 @@ import { Money } from './components/Money.tsx';
 import { AccountDialog, CategoryDialog, ShortcutDialog } from './components/EntityDialogs.tsx';
 import { ConfirmDialog } from './components/FormDialog.tsx';
 import { AdminInviteCard } from './components/AdminInviteCard.tsx';
+import { AdminPeopleCard } from './components/AdminPeopleCard.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { MotionToggle } from './components/MotionToggle.tsx';
 import { todayAsuncionIso } from '../domain/formatters.ts';
@@ -185,11 +186,15 @@ export function SettingsAndBackupView({ pin }: { pin: PinAdapter }) {
 
       <AdminInviteCard />
 
+      <AdminPeopleCard />
+
       {/* Apariencia */}
       <Card ariaLabel="Apariencia">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Palette size={18} aria-hidden="true" /> Apariencia</h2>
-        <p className="mb-3 text-sm text-[var(--ink-secondary)]">Tema oscuro carbón o claro papel. La elección se guarda en este dispositivo.</p>
-        <ThemeToggle variant="segmented" />
+        <p className="mb-3 text-sm text-[var(--ink-secondary)]">
+          {snapshot.profile.pink_mode ? 'Tema oscuro carbón, claro papel o rosita.' : 'Tema oscuro carbón o claro papel.'} La elección se guarda en este dispositivo.
+        </p>
+        <ThemeToggle variant="segmented" allowPink={snapshot.profile.pink_mode} />
         <h3 className="mb-1 mt-5 flex items-center gap-2 font-semibold"><Sparkles size={18} aria-hidden="true" /> Animaciones</h3>
         <p className="mb-3 text-sm text-[var(--ink-secondary)]">Entradas de gráficos, contadores y transiciones de vistas.</p>
         <MotionToggle />

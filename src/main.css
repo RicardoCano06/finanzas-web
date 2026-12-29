@@ -51,6 +51,8 @@
   --scrollbar-thumb: #2E333C;
   --scrollbar-thumb-hover: #4C545F;
   --scrollbar-thumb-active: #3ECF8E;
+  /* rosa (rosita): acento fijo del switch de concesión */
+  --pink: #C25584;
   /* profundidad */
   --shadow-card: none;
   --shadow-pop: 0 24px 64px -24px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -89,10 +91,52 @@
   --scrollbar-thumb: #CFCCC2;
   --scrollbar-thumb-hover: #8A8D93;
   --scrollbar-thumb-active: #0A6B3C;
+  --pink: #B4466B;
   --shadow-card: 0 1px 2px rgba(23, 24, 27, 0.04), 0 12px 32px -20px rgba(23, 24, 27, 0.18);
   --shadow-pop: 0 24px 64px -24px rgba(23, 24, 27, 0.28), 0 2px 8px rgba(23, 24, 27, 0.08);
   --wash: radial-gradient(1200px 480px at 50% -220px, rgba(11, 122, 67, 0.04), transparent 70%);
 }
+
+/* Rosita: papel rosado pastel, bordes pétalo y acento rosa profundo.
+   Sobrio (nada neón), contraste AA en toda la tinta. */
+:root[data-theme="rosa"] {
+  color-scheme: light;
+  --bg-canvas: #FAF5F6;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8EEF1;
+  --bg-subtle: #F2E4E9;
+  --border-hairline: #EFE0E5;
+  --border-strong: #D8BEC8;
+  --ink-primary: #241A1E;
+  --ink-secondary: #5F4E56;
+  --ink-muted: #75626B;
+  --accent-primary: #8E3B5B;
+  --accent-on-primary: #FFFFFF;
+  --accent-hover: #7A3350;
+  --semantic-positive: #0A6B3C;
+  --semantic-negative: #B33A0B;
+  --semantic-warning: #8A5606;
+  --tone-positive-soft: rgba(11, 122, 67, 0.10);
+  --tone-negative-soft: rgba(194, 65, 12, 0.10);
+  --tone-warning-soft: rgba(161, 98, 7, 0.10);
+  --focus-ring: #8E3B5B;
+  --overlay: rgba(36, 26, 30, 0.46);
+  --chart-1: #C25584;
+  --chart-2: #3573A8;
+  --chart-3: #A16207;
+  --chart-4: #C2410C;
+  --chart-5: #6B7280;
+  --chart-6: #9A6B3F;
+  --scrollbar-thumb: #E2CDD5;
+  --scrollbar-thumb-hover: #B19AA4;
+  --scrollbar-thumb-active: #C25584;
+  --pink: #B4466B;
+  --shadow-card: 0 1px 2px rgba(36, 26, 30, 0.04), 0 12px 32px -20px rgba(36, 26, 30, 0.18);
+  --shadow-pop: 0 24px 64px -24px rgba(36, 26, 30, 0.26), 0 2px 8px rgba(36, 26, 30, 0.08);
+  --wash: radial-gradient(1200px 480px at 50% -220px, rgba(194, 85, 132, 0.07), transparent 70%);
+}
+
+:root[data-theme="rosa"] ::selection { background: rgba(194, 85, 132, 0.22); }
 
 * { box-sizing: border-box; }
 /* La ventana es el contenedor de scroll: sin height fijado en body ni

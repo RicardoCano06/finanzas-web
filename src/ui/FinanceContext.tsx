@@ -1,6 +1,6 @@
 import { createContext, use, type ReactNode } from 'react';
 import type { FinanceSnapshot, Uuid } from '../domain/types.ts';
-import type { DocumentAdapter, FinanceRepositoryPort, InviteAdapter } from './ports.ts';
+import type { DocumentAdapter, FinanceRepositoryPort, InviteAdapter, PeopleAdapter } from './ports.ts';
 
 export interface FinanceContextValue {
   snapshot: FinanceSnapshot;
@@ -8,6 +8,7 @@ export interface FinanceContextValue {
   repository: FinanceRepositoryPort;
   documents: DocumentAdapter;
   invites: InviteAdapter;
+  people: PeopleAdapter;
   reload: () => Promise<void>;
 }
 

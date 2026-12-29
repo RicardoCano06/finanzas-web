@@ -24,6 +24,7 @@ function makeProfile(): Profile {
     tracking_start_month: '2026-01-01',
     role: 'admin',
     onboarding_completed: true,
+    pink_mode: false,
     created_at: EPOCH,
     updated_at: EPOCH,
   };

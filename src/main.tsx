@@ -7,7 +7,6 @@ import './main.css';
 
 initTheme();
 initMotion();
-
 // PWA autoUpdate: si un SW nuevo toma el control, recargar una sola vez
 // para servir el bundle nuevo. En la primera visita no recarga.
 function setupPwaUpdates() {
@@ -51,6 +50,7 @@ async function bootstrap() {
       pinLock,
       inviteRepository,
       documentRepository,
+      peopleRepository,
     ] = await Promise.all([
       import('./ui/App.tsx'),
       import('./data/repositories/financeRepository.ts'),
@@ -58,6 +58,7 @@ async function bootstrap() {
       import('./data/pinLock.ts'),
       import('./data/repositories/inviteRepository.ts'),
       import('./data/repositories/documentRepository.ts'),
+      import('./data/repositories/peopleRepository.ts'),
     ]);
 
     const auth = {
@@ -89,6 +90,11 @@ async function bootstrap() {
       revoke: inviteRepository.revokeInviteCode,
     };
 
+    const people = {
+      list: peopleRepository.adminListPeople,
+      setPinkMode: peopleRepository.adminSetPinkMode,
+    };
+
     const documents = {
       list: documentRepository.listDocuments,
       upload: documentRepository.uploadDocument,
@@ -100,7 +106,7 @@ async function bootstrap() {
 
     root.render(
       <StrictMode>
-        <App repository={financeRepository} auth={auth} pin={pin} invites={invites} documents={documents} initialRecovery={initialRecovery} />
+        <App repository={financeRepository} auth={auth} pin={pin} invites={invites} documents={documents} people={people} initialRecovery={initialRecovery} />
       </StrictMode>,
     );
   } catch (e) {

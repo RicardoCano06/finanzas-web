@@ -38,8 +38,18 @@ export interface Profile {
   tracking_start_month: IsoDate;
   role: ProfileRole;
   onboarding_completed: boolean;
+  /** Permite elegir el tema rosa (rosita). Lo concede un administrador. */
+  pink_mode: boolean;
   created_at: IsoDateTime;
   updated_at: IsoDateTime;
+}
+
+/** Vista mínima de una persona para el panel admin de temas (nada de PII extra). */
+export interface PersonTheme {
+  id: Uuid;
+  display_name: string;
+  role: ProfileRole;
+  pink_mode: boolean;
 }
 
 export interface Account {

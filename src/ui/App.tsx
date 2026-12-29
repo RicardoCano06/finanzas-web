@@ -19,9 +19,10 @@ import { QuickTransactionModal } from './QuickTransactionModal.tsx';
 import { Button } from './components/Button.tsx';
 import { Money } from './components/Money.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { applyTheme, readTheme } from './theme.ts';
 import { MonthPicker } from './components/MonthPicker.tsx';
 import { subscribeMotion } from './motion.ts';
-import type { AuthAdapter, DocumentAdapter, FinanceRepositoryPort, InviteAdapter, PinAdapter } from './ports.ts';
+import type { AuthAdapter, DocumentAdapter, FinanceRepositoryPort, InviteAdapter, PeopleAdapter, PinAdapter } from './ports.ts';
 import { addMonths, computeAccountBalances, computeGoalProgress, normalizeMonth } from '../domain/ledger.ts';
 import { formatMonthYearPY, formatPercent, todayAsuncionIso } from '../domain/formatters.ts';
 import { buildViewHref, isPlainLeftClick, VIEW_SLUGS, viewFromLocation, type View } from './navigation.ts';
@@ -46,8 +47,8 @@ function readInitialMonth(): string {
   return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : currentMonth();
 }
 
-export function App({ repository, auth, pin, invites, documents, initialRecovery }: {
-  repository: FinanceRepositoryPort; auth: AuthAdapter; pin: PinAdapter; invites: InviteAdapter; documents: DocumentAdapter;
+export function App({ repository, auth, pin, invites, documents, people, initialRecovery }: {
+  repository: FinanceRepositoryPort; auth: AuthAdapter; pin: PinAdapter; invites: InviteAdapter; documents: DocumentAdapter; people: PeopleAdapter;
   initialRecovery: AuthRecoveryUrl;
 }) {
   const [userId, setUserId] = useState<Uuid | null>(null);
@@ -71,6 +72,13 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
   // elección se aplica al instante (los gráficos re-entran coreografiados)
   const [motionEpoch, setMotionEpoch] = useState(0);
   useEffect(() => subscribeMotion(() => setMotionEpoch((epoch) => epoch + 1)), []);
+
+  // si el permiso del modo rosita se quitó con el tema rosa activo, volver a claro
+  // (solo con perfil cargado: mientras carga no toca la elección del dispositivo)
+  const pinkAllowed = snapshot?.profile.pink_mode ?? false;
+  useEffect(() => {
+    if (snapshot && !snapshot.profile.pink_mode && readTheme() === 'rosa') applyTheme('light');
+  }, [snapshot, pinkAllowed]);
 
   const walletBalances = useMemo(() => snapshot
     ? computeAccountBalances(snapshot.accounts.filter((a) => !a.is_archived), snapshot.transactions)
@@ -153,8 +161,8 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
 
   const financeValue = useMemo<FinanceContextValue | null>(() => {
     if (!snapshot || !userId) return null;
-    return { snapshot, userId, repository, documents, invites, reload };
-  }, [snapshot, userId, repository, documents, invites, reload]);
+    return { snapshot, userId, repository, documents, invites, people, reload };
+  }, [snapshot, userId, repository, documents, invites, people, reload]);
 
   function togglePrivacy() {
     setPrivacy((p) => {
@@ -274,7 +282,7 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
           <div className="flex items-center gap-2.5 px-2">
             <img src="/logo.jpg" alt="" width="36" height="36" className="size-9 rounded-lg border border-[var(--border-hairline)] object-cover" translate="no" />
             <span className="text-sm font-semibold tracking-tight" translate="no">weno vank</span>
-            <div className="ml-auto"><ThemeToggle /></div>
+            <div className="ml-auto"><ThemeToggle allowPink={snapshot?.profile.pink_mode ?? false} /></div>
           </div>
 
           <nav aria-label="Navegación principal" className="flex flex-col gap-5">
@@ -351,7 +359,7 @@ export function App({ repository, auth, pin, invites, documents, initialRecovery
                   className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95">
                   {privacy ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
                 </button>
-                <div className="lg:hidden"><ThemeToggle /></div>
+                <div className="lg:hidden"><ThemeToggle allowPink={snapshot?.profile.pink_mode ?? false} /></div>
                 {pin.isPinSet(userId) ? (
                   <button type="button" onClick={() => setLocked(true)} aria-label="Bloquear con PIN" title="Bloquear" className="touch grid size-11 place-items-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] active:scale-95"><Lock size={19} aria-hidden="true" /></button>
                 ) : null}

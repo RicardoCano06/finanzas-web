@@ -102,6 +102,8 @@ export const ProfileSchema = z.object({
   tracking_start_month: IsoDateSchema,
   role: ProfileRoleSchema.default('member'),
   onboarding_completed: z.boolean().default(true),
+  /** Permite el tema rosa (rosita). Lo concede un administrador; default false para respaldos viejos. */
+  pink_mode: z.boolean().default(false),
   created_at: IsoDateTimeSchema,
   updated_at: IsoDateTimeSchema,
 });
@@ -114,6 +116,14 @@ export const ProfileUpdateInputSchema = z.object({
   ant_expense_threshold: NonNegativePygSchema.optional(),
   tracking_start_month: IsoDateSchema.optional(),
   onboarding_completed: z.boolean().optional(),
+});
+
+/** Persona (mínimo de datos) para el panel de administración de temas. */
+export const PersonThemeSchema = z.object({
+  id: UuidSchema,
+  display_name: requiredPlainText(60, 'El nombre no puede estar vacío.'),
+  role: ProfileRoleSchema.default('member'),
+  pink_mode: z.boolean().default(false),
 });
 
 export const AccountSchema = z.object({

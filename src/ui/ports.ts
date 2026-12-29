@@ -1,6 +1,6 @@
 /** Puertos de UI (ui/ no importa data/; recibe adaptadores por inyección). */
 import type {
-  Account, Category, FinanceSnapshot, FinancialDocument, InviteCode, IsoDate, MonthKey, Profile, QuickShortcut,
+  Account, Category, FinanceSnapshot, FinancialDocument, InviteCode, IsoDate, MonthKey, PersonTheme, Profile, QuickShortcut,
   Receivable, RecurringExpense, SavingsGoal, Transaction, TransactionDraft, Uuid,
 } from '../domain/types.ts';
 import type {
@@ -83,6 +83,12 @@ export interface InviteAdapter {
   list(): Promise<InviteCode[]>;
   create(note?: string | null): Promise<InviteCode>;
   revoke(id: Uuid): Promise<void>;
+}
+
+export interface PeopleAdapter {
+  /** Personas con el mínimo de datos (id, nombre, rol, pink_mode). Solo admins. */
+  list(): Promise<PersonTheme[]>;
+  setPinkMode(personId: Uuid, enabled: boolean): Promise<boolean>;
 }
 
 export interface DocumentAdapter {
