@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // registra el Service Worker con un <script src>, compatible con CSP script-src 'self'
       injectRegister: 'script',
-      includeAssets: ['favicon.svg', 'logo.jpg', 'icons/*.png', 'fonts/*.woff2'],
+      includeAssets: ['favicon.svg', 'logo.jpg', 'logo-rosa.jpg', 'icons/*.png', 'fonts/*.woff2'],
       manifest: {
         name: 'weno vank',
         short_name: 'weno vank',
