@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { CheckCircle2, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { Button } from './components/Button.tsx';
+import { LogoImage } from './components/LogoImage.tsx';
 import { TextField } from './components/Inputs.tsx';
 import { PasswordField } from './components/PasswordField.tsx';
 import { TurnstileWidget, isTurnstileEnabled } from './components/TurnstileWidget.tsx';
@@ -222,7 +223,7 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-6">
       <header className="enter flex flex-col items-center gap-3 text-center">
-        <img src="/logo.jpg" alt="weno vank" width="56" height="56" className="size-14 rounded-lg border border-[var(--border-hairline)] object-cover" />
+        <LogoImage size={56} alt="weno vank" className="size-14 rounded-lg border border-[var(--border-hairline)] object-cover" />
         <div>
           <h1 className="text-2xl font-bold" translate="no">weno vank</h1>
           <p className="text-[var(--ink-secondary)]">Tus finanzas, billeteras y metas en <span className="num">₲</span>.</p>

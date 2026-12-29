@@ -19,6 +19,7 @@ import { QuickTransactionModal } from './QuickTransactionModal.tsx';
 import { Button } from './components/Button.tsx';
 import { Money } from './components/Money.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { LogoImage } from './components/LogoImage.tsx';
 import { applyTheme, readTheme } from './theme.ts';
 import { MonthPicker } from './components/MonthPicker.tsx';
 import { subscribeMotion } from './motion.ts';
@@ -280,7 +281,7 @@ export function App({ repository, auth, pin, invites, documents, people, initial
         {/* ---- barra lateral escritorio ---- */}
         <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-5 lg:flex">
           <div className="flex items-center gap-2.5 px-2">
-            <img src="/logo.jpg" alt="" width="36" height="36" className="size-9 rounded-lg border border-[var(--border-hairline)] object-cover" translate="no" />
+            <LogoImage size={36} className="size-9 rounded-lg border border-[var(--border-hairline)] object-cover" />
             <span className="text-sm font-semibold tracking-tight" translate="no">weno vank</span>
             <div className="ml-auto"><ThemeToggle allowPink={snapshot?.profile.pink_mode ?? false} /></div>
           </div>
@@ -339,7 +340,7 @@ export function App({ repository, auth, pin, invites, documents, people, initial
           <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-canvas)]/75" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
             <div className="flex min-h-[56px] items-center gap-2 px-3 py-2 lg:px-8">
               <div className="flex min-w-0 items-center gap-2 font-semibold lg:hidden">
-                <img src="/logo.jpg" alt="weno vank" width="32" height="32" className="size-8 rounded-lg border border-[var(--border-hairline)] object-cover" translate="no" />
+                <LogoImage size={32} alt="weno vank" className="size-8 rounded-lg border border-[var(--border-hairline)] object-cover" />
                 <span translate="no">weno vank</span>
               </div>
 

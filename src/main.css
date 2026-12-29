@@ -97,46 +97,46 @@
   --wash: radial-gradient(1200px 480px at 50% -220px, rgba(11, 122, 67, 0.04), transparent 70%);
 }
 
-/* Rosita: papel rosado pastel, bordes pétalo y acento rosa profundo.
-   Sobrio (nada neón), contraste AA en toda la tinta. */
+/* Rosita: rosa de verdad — superficies rosadas, acento rosa fuerte y gráficos
+   en degradé de rosas. La tinta ciruela mantiene contraste AA sobre el fondo. */
 :root[data-theme="rosa"] {
   color-scheme: light;
-  --bg-canvas: #FAF5F6;
+  --bg-canvas: #FDEFF3;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F8EEF1;
-  --bg-subtle: #F2E4E9;
-  --border-hairline: #EFE0E5;
-  --border-strong: #D8BEC8;
-  --ink-primary: #241A1E;
-  --ink-secondary: #5F4E56;
-  --ink-muted: #75626B;
-  --accent-primary: #8E3B5B;
+  --bg-elevated: #FBE0E8;
+  --bg-subtle: #F7D2DE;
+  --border-hairline: #F4C9D8;
+  --border-strong: #E39CB4;
+  --ink-primary: #331520;
+  --ink-secondary: #8A4A63;
+  --ink-muted: #955E71;
+  --accent-primary: #C2255C;
   --accent-on-primary: #FFFFFF;
-  --accent-hover: #7A3350;
+  --accent-hover: #A81E4E;
   --semantic-positive: #0A6B3C;
   --semantic-negative: #B33A0B;
   --semantic-warning: #8A5606;
   --tone-positive-soft: rgba(11, 122, 67, 0.10);
   --tone-negative-soft: rgba(194, 65, 12, 0.10);
   --tone-warning-soft: rgba(161, 98, 7, 0.10);
-  --focus-ring: #8E3B5B;
-  --overlay: rgba(36, 26, 30, 0.46);
-  --chart-1: #C25584;
-  --chart-2: #3573A8;
-  --chart-3: #A16207;
-  --chart-4: #C2410C;
-  --chart-5: #6B7280;
-  --chart-6: #9A6B3F;
-  --scrollbar-thumb: #E2CDD5;
-  --scrollbar-thumb-hover: #B19AA4;
-  --scrollbar-thumb-active: #C25584;
-  --pink: #B4466B;
-  --shadow-card: 0 1px 2px rgba(36, 26, 30, 0.04), 0 12px 32px -20px rgba(36, 26, 30, 0.18);
-  --shadow-pop: 0 24px 64px -24px rgba(36, 26, 30, 0.26), 0 2px 8px rgba(36, 26, 30, 0.08);
-  --wash: radial-gradient(1200px 480px at 50% -220px, rgba(194, 85, 132, 0.07), transparent 70%);
+  --focus-ring: #C2255C;
+  --overlay: rgba(51, 21, 32, 0.48);
+  --chart-1: #C2255C;
+  --chart-2: #D6336C;
+  --chart-3: #E64980;
+  --chart-4: #F06595;
+  --chart-5: #F783AC;
+  --chart-6: #A61E4D;
+  --scrollbar-thumb: #F1B8CB;
+  --scrollbar-thumb-hover: #E389A6;
+  --scrollbar-thumb-active: #D6336C;
+  --pink: #D6336C;
+  --shadow-card: 0 1px 2px rgba(166, 30, 77, 0.05), 0 12px 32px -20px rgba(166, 30, 77, 0.22);
+  --shadow-pop: 0 24px 64px -24px rgba(166, 30, 77, 0.34), 0 2px 8px rgba(166, 30, 77, 0.10);
+  --wash: radial-gradient(1200px 480px at 50% -220px, rgba(214, 51, 108, 0.14), transparent 70%);
 }
 
-:root[data-theme="rosa"] ::selection { background: rgba(194, 85, 132, 0.22); }
+:root[data-theme="rosa"] ::selection { background: rgba(214, 51, 108, 0.26); }
 
 * { box-sizing: border-box; }
 /* La ventana es el contenedor de scroll: sin height fijado en body ni

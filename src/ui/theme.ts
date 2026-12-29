@@ -5,7 +5,7 @@ const STORAGE_KEY = 'finanzas_theme';
 const THEME_COLORS: Record<Theme, string> = {
   dark: '#0A0B0D',
   light: '#F7F6F2',
-  rosa: '#FAF5F6',
+  rosa: '#FDEFF3',
 };
 const listeners = new Set<() => void>();
 

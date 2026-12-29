@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { KeyRound } from 'lucide-react';
 import { Button } from './components/Button.tsx';
+import { LogoImage } from './components/LogoImage.tsx';
 import { PasswordField } from './components/PasswordField.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { PasswordResetSchema } from '../domain/schemas.ts';
@@ -53,7 +54,7 @@ export function PasswordResetView({ auth, onSuccess, onCancel }: {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-6">
       <header className="enter flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <img src="/logo.jpg" alt="" width="40" height="40" className="size-10 rounded-md border border-[var(--border-hairline)] object-cover" translate="no" />
+          <LogoImage size={40} className="size-10 rounded-md border border-[var(--border-hairline)] object-cover" />
           <span className="truncate text-sm font-semibold tracking-tight" translate="no">weno vank</span>
         </div>
         <ThemeToggle />
