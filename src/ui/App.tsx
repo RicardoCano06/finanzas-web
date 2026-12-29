@@ -22,6 +22,7 @@ import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { LogoImage } from './components/LogoImage.tsx';
 import { applyTheme, readTheme } from './theme.ts';
 import { MonthPicker } from './components/MonthPicker.tsx';
+import { DashboardSkeleton } from './components/Skeleton.tsx';
 import { subscribeMotion } from './motion.ts';
 import type { AuthAdapter, DocumentAdapter, FinanceRepositoryPort, InviteAdapter, PeopleAdapter, PinAdapter } from './ports.ts';
 import { addMonths, computeAccountBalances, computeGoalProgress, normalizeMonth } from '../domain/ledger.ts';
@@ -260,7 +261,7 @@ export function App({ repository, auth, pin, invites, documents, people, initial
       <main className="grid min-h-dvh place-items-center p-6">
         {error
           ? <p role="alert" className="rounded-md border border-[var(--semantic-negative)] bg-[var(--semantic-negative)]/10 p-3 text-sm text-[var(--semantic-negative)]">{error}</p>
-          : <p className="text-[var(--ink-secondary)]">Cargando tus datos…</p>}
+          : <div className="w-full max-w-3xl"><DashboardSkeleton /></div>}
       </main>
     );
   }
@@ -332,6 +333,12 @@ export function App({ repository, auth, pin, invites, documents, people, initial
               <p><kbd>n</kbd> nuevo · <kbd>/</kbd> buscar</p>
               <p className="mt-0.5"><kbd>p</kbd> privacidad · <kbd>Alt</kbd> + ←/→ mes</p>
             </div>
+
+            {/* firma de identidad */}
+            <p className="flex items-center gap-1.5 border-t border-[var(--border-hairline)] pt-3 px-1 text-[11px] text-[var(--ink-muted)]">
+              <span className="text-sm font-semibold leading-none text-[var(--ink-secondary)]" aria-hidden="true">₲</span>
+              <span>weno vank · hecho en Paraguay</span>
+            </p>
           </div>
         </aside>
 
@@ -395,7 +402,7 @@ export function App({ repository, auth, pin, invites, documents, people, initial
             <div key={view + '-' + motionEpoch} className="reveal">
               {view === 'dashboard' ? <DashboardView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} onOpenAnalytics={() => setView('analytics')} onOpenHistory={() => setView('history')} /> : null}
               {view === 'analytics' ? <AnalyticsView month={safeMonth} privacy={privacy} onOpenHistory={() => setView('history')} /> : null}
-              {view === 'history' ? <HistoryView month={safeMonth} privacy={privacy} /> : null}
+              {view === 'history' ? <HistoryView month={safeMonth} privacy={privacy} onOpenTransaction={() => setModalOpen(true)} /> : null}
               {view === 'documents' ? <DocumentsView month={safeMonth} privacy={privacy} /> : null}
               {view === 'settings' ? <SettingsAndBackupView pin={pin} /> : null}
             </div>

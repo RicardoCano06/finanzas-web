@@ -294,6 +294,14 @@ input[type="date"], input[type="month"] { min-height: 44px; }
 /* tooltip de gráficos: solo opacity (el transform inline es de posición) */
 .tooltip-in { animation: fadeIn 140ms ease both; }
 
+/* skeleton: brillo que barre el bloque de carga (mismo lenguaje de motion) */
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(100deg, var(--bg-subtle) 40%, var(--bg-elevated) 50%, var(--bg-subtle) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
 /* modales: entrada puramente visual; la altura medida no se toca */
 dialog[open] { animation: dialogIn 260ms var(--ease-out-expo); }
 dialog[open]::backdrop { animation: fadeIn 200ms ease; }

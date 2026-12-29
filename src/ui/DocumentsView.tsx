@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, FileText, Image as ImageIcon, Inbox, Loader2, Paperclip, Pencil, Receipt, Search, Trash2, Upload } from 'lucide-react';
+import { Eye, FileText, Image as ImageIcon, Loader2, Paperclip, Pencil, Receipt, Search, Trash2, Upload } from 'lucide-react';
 import { useFinance } from './FinanceContext.tsx';
 import { Button } from './components/Button.tsx';
+import { EmptyState } from './components/EmptyState.tsx';
 import { Card } from './components/Card.tsx';
 import { KpiCard } from './components/KpiCard.tsx';
 import { Money } from './components/Money.tsx';
@@ -155,12 +156,11 @@ export function DocumentsView({ month, privacy }: { month: string; privacy: bool
         {loading && !docs ? <p className="flex items-center gap-2 p-4 text-[var(--ink-secondary)]"><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Cargando comprobantes…</p> : null}
 
         {!loading && filtered.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
-            <Inbox size={30} className="text-[var(--ink-secondary)]" aria-hidden="true" />
-            <p className="font-medium">No hay comprobantes con estos filtros.</p>
-            <p className="max-w-sm text-sm text-[var(--ink-secondary)]">Subí una factura, recibo o liquidación. Se guarda en tu archivo privado de comprobantes y podés vincularla a un movimiento.</p>
-            <Button variant="primary" className="mt-1" onClick={() => setUploadOpen(true)}><Upload size={17} aria-hidden="true" /> Subir el primero</Button>
-          </div>
+          <EmptyState
+            title="Ningún comprobante con estos filtros"
+            description="Subí una factura, recibo o liquidación. Se guarda en tu archivo privado de comprobantes y podés vincularla a un movimiento."
+            action={<Button variant="primary" onClick={() => setUploadOpen(true)}><Upload size={17} aria-hidden="true" /> Subir el primero</Button>}
+          />
         ) : null}
 
         <ul>

@@ -14,9 +14,11 @@ import {
   computeCategoryBreakdown, computeMultiMonthTrend, computeTagAndAntInsights, computeWalletDistribution, computeWeekdayDistribution,
 } from '../domain/analytics.ts';
 import { addMonths, monthKey } from '../domain/ledger.ts';
-import { formatDatePY, formatMonthYearPY, formatPercent } from '../domain/formatters.ts';
+import { formatDatePY, formatMonthYearPY, formatPercent, todayAsuncionIso } from '../domain/formatters.ts';
+import { buildMonthNarrative } from '../domain/narrative.ts';
 import { buildViewHref, isPlainLeftClick } from './navigation.ts';
 import { readUrlParam, replaceUrlParams } from './urlState.ts';
+import { Sparkline } from './components/Sparkline.tsx';
 import type { Transaction } from '../domain/types.ts';
 
 const PERIODS = [
@@ -128,12 +130,28 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
     ? formatMonthYearPY(currentMonths[0] ?? month)
     : formatMonthYearPY(currentMonths[0] ?? '') + ' → ' + formatMonthYearPY(currentMonths[currentMonths.length - 1] ?? '');
 
+  /** Voz editorial del período: solo para ventanas de un mes, con el mes previo real. */
+  const narrative = useMemo(() => {
+    if (period !== 'month' && period !== 'prev') return null;
+    const target = period === 'month' ? month : addMonths(month, -1);
+    const isCurrent = period === 'month' && month === todayAsuncionIso().slice(0, 7);
+    return buildMonthNarrative({
+      monthLabel: formatMonthYearPY(target),
+      previousLabel: formatMonthYearPY(addMonths(target, -1)),
+      closed: !isCurrent,
+      expense: totalExpense,
+      previousExpense,
+      count: rangeTransactions.length,
+    });
+  }, [period, month, totalExpense, previousExpense, rangeTransactions.length]);
+
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       <header className="enter flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Análisis</h1>
           <p className="num mt-1 text-sm text-[var(--ink-secondary)]">{periodLabel} · {rangeTransactions.length} movimientos</p>
+          {narrative ? <p className="num mt-1.5 text-sm font-medium text-[var(--ink-primary)]">{narrative}</p> : null}
         </div>
         <div role="group" aria-label="Período de análisis" className="flex w-full flex-wrap gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-card)] sm:w-auto">
           {PERIODS.map((p) => (
@@ -149,6 +167,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
         <KpiCard label={'Gasto · ' + config.label.toLowerCase()} icon={<Wallet size={14} aria-hidden="true" />}>
           <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-negative)] sm:text-[26px] xl:text-[30px]"><Money amount={totalExpense} masked={privacy} animated /></p>
           <DeltaBadge value={expenseDelta} lowerIsBetter />
+          <Sparkline values={trend.map((p) => p.expense)} className="mt-1 h-5 w-full text-[var(--ink-muted)]" />
         </KpiCard>
         <KpiCard label="Promedio mensual" icon={<CalendarRange size={14} aria-hidden="true" />}>
           <p className="num text-[22px] font-semibold leading-none tracking-tight sm:text-[26px] xl:text-[30px]"><Money amount={averageMonthlyExpense} masked={privacy} animated /></p>
@@ -157,6 +176,7 @@ export function AnalyticsView({ month, privacy, onOpenHistory }: { month: string
         <KpiCard label="Ahorro del período" icon={<Layers size={14} aria-hidden="true" />}>
           <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-positive)] sm:text-[26px] xl:text-[30px]"><Money amount={totalSavings} masked={privacy} animated /></p>
           <DeltaBadge value={savingsDelta} />
+          <Sparkline values={trend.map((p) => p.savings)} className="mt-1 h-5 w-full text-[var(--ink-muted)]" />
         </KpiCard>
         <KpiCard label="Gastos hormiga" icon={<Flame size={14} aria-hidden="true" />}>
           <p className="num text-[22px] font-semibold leading-none tracking-tight text-[var(--semantic-warning)] sm:text-[26px] xl:text-[30px]"><Money amount={insights.antSummary.total} masked={privacy} animated /></p>

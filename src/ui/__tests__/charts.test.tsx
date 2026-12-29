@@ -66,9 +66,25 @@ describe('gráficos SVG responsive', () => {
     responsiveSvg(container);
   });
 
-  it('CategoryDonutChart mantiene un viewBox cuadrado y no lo estira', () => {
+  it('CategoryDonutChart sin items muestra el estado vacío con voz', () => {
     const { container } = render(
       <CategoryDonutChart items={[]} privacy={false} selectedCategoryId={null} onSelect={() => undefined} />,
+    );
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 96 72');
+    expect(container.textContent).toContain('Un mes sin gastos todavía');
+  });
+
+  it('CategoryDonutChart mantiene un viewBox cuadrado y no lo estira', () => {
+    const { container } = render(
+      <CategoryDonutChart
+        items={[
+          { categoryId: 'cat-1', name: 'Comida', color: '#000', amount: 60_000, percentage: 60, transactionCount: 3, previousAmount: 50_000, deltaPercentage: 20 },
+          { categoryId: 'cat-2', name: 'Transporte', color: '#111', amount: 40_000, percentage: 40, transactionCount: 2, previousAmount: 0, deltaPercentage: null },
+        ]}
+        privacy={false}
+        selectedCategoryId={null}
+        onSelect={() => undefined}
+      />,
     );
     const svg = container.querySelector('svg');
     expect(svg?.getAttribute('viewBox')).toBe('0 0 200 200');

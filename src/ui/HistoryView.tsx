@@ -7,14 +7,17 @@ import { Money } from './components/Money.tsx';
 import { TextField, SelectField } from './components/Inputs.tsx';
 import { TransactionsTable, TYPE_LABELS } from './components/TransactionsTable.tsx';
 import { ConfirmDialog } from './components/FormDialog.tsx';
+import { EmptyState } from './components/EmptyState.tsx';
 import { evaluatePygExpression } from '../domain/currency.ts';
 import { isInMonth } from '../domain/ledger.ts';
 import { normalizeText } from '../domain/smartInput.ts';
-import { formatMonthYearPY } from '../domain/formatters.ts';
+import { formatMonthYearPY, todayAsuncionIso } from '../domain/formatters.ts';
+import { buildMonthNarrative } from '../domain/narrative.ts';
+import { addMonths } from '../domain/ledger.ts';
 import type { Transaction, TransactionType } from '../domain/types.ts';
 import { readUrlParam, replaceUrlParams } from './urlState.ts';
 
-export function HistoryView({ month, privacy }: { month: string; privacy: boolean }) {
+export function HistoryView({ month, privacy, onOpenTransaction }: { month: string; privacy: boolean; onOpenTransaction?: () => void }) {
   const { snapshot, userId, repository, reload } = useFinance();
 
   const accounts = useMemo(() => snapshot.accounts.filter((a) => !a.is_archived), [snapshot.accounts]);
@@ -65,6 +68,19 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
   const filteredIncome = filtered.reduce((acc, t) => acc + (t.type === 'income' || t.type === 'receivable_repayment' ? t.amount : 0), 0);
   const filteredExpense = filtered.reduce((acc, t) => acc + (t.type === 'expense' || t.type === 'receivable_outflow' ? t.amount : 0), 0);
 
+  const monthExpense = monthTxs.reduce((acc, t) => acc + (t.type === 'expense' || t.type === 'receivable_outflow' ? t.amount : 0), 0);
+  const prevMonthExpense = snapshot.transactions
+    .filter((t) => isInMonth(t.occurred_on, addMonths(month, -1)) && (t.type === 'expense' || t.type === 'receivable_outflow'))
+    .reduce((acc, t) => acc + t.amount, 0);
+  const narrative = buildMonthNarrative({
+    monthLabel: formatMonthYearPY(month),
+    previousLabel: formatMonthYearPY(addMonths(month, -1)),
+    closed: month !== todayAsuncionIso().slice(0, 7),
+    expense: monthExpense,
+    previousExpense: prevMonthExpense,
+    count: monthTxs.length,
+  });
+
   function clearFilters() { setFAccount(''); setFCategory(''); setFType(''); setFTag(''); setFSearch(''); }
 
   function startEdit(t: Transaction) {
@@ -110,6 +126,7 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Historial</h1>
           <p className="num mt-1 text-sm text-[var(--ink-secondary)]">{monthTxs.length} movimientos en {formatMonthYearPY(month)} · mostrando {filtered.length}</p>
+          <p className="num mt-1.5 text-sm font-medium text-[var(--ink-primary)]">{narrative}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="badge badge-positive"><ArrowUpRight size={13} aria-hidden="true" /><span className="num"><Money amount={filteredIncome} masked={privacy} /></span></span>
@@ -160,8 +177,24 @@ export function HistoryView({ month, privacy }: { month: string; privacy: boolea
       </Card>
 
       <Card ariaLabel="Movimientos del mes" className="enter-2">
-        <TransactionsTable transactions={filtered} accounts={snapshot.accounts} categories={snapshot.categories} privacy={privacy}
-          onEdit={startEdit} onDelete={(t) => { setDeleteError(null); setDeleteTarget(t); }} ariaLabel="Movimientos del mes" emptyLabel="Sin movimientos con estos filtros." />
+        {filtered.length === 0 ? (
+          hasFilters ? (
+            <EmptyState
+              title="Ningún movimiento con estos filtros"
+              description="Probá aflojar alguno: cada filtro que agregás acota el mes. La información sigue acá, solo está escondida."
+              action={<Button variant="secondary" onClick={clearFilters}>Limpiar filtros</Button>}
+            />
+          ) : (
+            <EmptyState
+              title="Un mes en blanco y a tu favor"
+              description="No hay nada registrado en este mes. El primer movimiento tarda segundos y el mes empieza a contar solo."
+              action={onOpenTransaction ? <Button variant="primary" onClick={onOpenTransaction}>Registrar el primero</Button> : undefined}
+            />
+          )
+        ) : (
+          <TransactionsTable transactions={filtered} accounts={snapshot.accounts} categories={snapshot.categories} privacy={privacy}
+            onEdit={startEdit} onDelete={(t) => { setDeleteError(null); setDeleteTarget(t); }} ariaLabel="Movimientos del mes" emptyLabel="Sin movimientos con estos filtros." />
+        )}
       </Card>
 
       <ConfirmDialog

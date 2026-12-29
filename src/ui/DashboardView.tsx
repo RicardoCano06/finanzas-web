@@ -8,6 +8,7 @@ import { formatDatePY, formatPercent, todayAsuncionIso } from '../domain/formatt
 import { Card } from './components/Card.tsx';
 import { Button } from './components/Button.tsx';
 import { Money } from './components/Money.tsx';
+import { HeroMoney } from './components/HeroMoney.tsx';
 import { TransactionsTable } from './components/TransactionsTable.tsx';
 import { GoalDialog, ReceivableDialog, RecurringDialog } from './components/EntityDialogs.tsx';
 import { ConfirmDialog } from './components/FormDialog.tsx';
@@ -181,7 +182,7 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="stat-label">Resumen del mes · saldo disponible real</h1>
-            <p className="num mt-2 text-[clamp(34px,5vw,44px)] font-semibold leading-none tracking-tight"><Money amount={metrics.availableBudget} masked={privacy} animated /></p>
+            <p className="mt-2 text-[clamp(40px,6vw,54px)] font-semibold leading-none tracking-tight"><HeroMoney amount={metrics.availableBudget} masked={privacy} /></p>
             <p className="num mt-2.5 text-xs text-[var(--ink-muted)]">Después de fijos: <Money amount={metrics.availableAfterPendingRecurring} masked={privacy} /> · {paceLine}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
