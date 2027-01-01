@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { readTheme, subscribeTheme, type Theme } from '../theme.ts';
-
-const SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
+import { turnstileSiteKey as SITE_KEY } from '../../data/env.ts';
 export const isTurnstileEnabled = SITE_KEY.length > 0;
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
