@@ -38,8 +38,8 @@ export function AnalyticsAndHistoryView({ month, privacy }: { month: string; pri
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const metrics = useMemo(() => computeMonthlyMetrics({ month, profile: snapshot.profile, transactions: snapshot.transactions, recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, today }), [month, snapshot, today]);
-  const prevMetrics = useMemo(() => computeMonthlyMetrics({ month: addMonths(month, -1), profile: snapshot.profile, transactions: snapshot.transactions, recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, today }), [month, snapshot, today]);
+  const metrics = useMemo(() => computeMonthlyMetrics({ month, profile: snapshot.profile, transactions: snapshot.transactions, recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, accounts: snapshot.accounts, today }), [month, snapshot, today]);
+  const prevMetrics = useMemo(() => computeMonthlyMetrics({ month: addMonths(month, -1), profile: snapshot.profile, transactions: snapshot.transactions, recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, accounts: snapshot.accounts, today }), [month, snapshot, today]);
 
   const threshold = snapshot.profile.ant_expense_threshold;
   const monthTxs = snapshot.transactions.filter((t) => isInMonth(t.occurred_on, month));

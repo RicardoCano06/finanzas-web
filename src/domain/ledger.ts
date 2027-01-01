@@ -95,6 +95,8 @@ export interface MonthlyMetrics {
   monthExpenses: Pyg;
   monthSavings: Pyg;
   carryoverPreviousMonths: Pyg;
+  /** Suma de saldos iniciales de billeteras gastables (no ahorro, no archivadas). */
+  initialBalancePool: Pyg;
   availableBudget: Pyg;
   pendingRecurringTotal: Pyg;
   availableAfterPendingRecurring: Pyg;
@@ -112,6 +114,8 @@ export interface MonthlyMetricsInput {
   transactions: Transaction[];
   recurringExpenses: RecurringExpense[];
   receivables: Receivable[];
+  /** Billeteras del usuario: sus saldos iniciales alimentan el presupuesto disponible. */
+  accounts?: Account[];
   /** fecha ISO 'YYYY-MM-DD' de referencia (por defecto hoy); inyectable en tests. */
   today?: string;
 }
@@ -119,12 +123,14 @@ export interface MonthlyMetricsInput {
 export function computeCarryoverPreviousMonths(transactions: Transaction[], profile: Profile, month: string): Pyg {
   const currentMonth = normalizeMonth(month);
   const startMonth = monthKey(profile.tracking_start_month);
-  const startDate = profile.tracking_start_month;
   let carry = 0;
   for (const tx of transactions) {
     const m = monthKey(tx.occurred_on);
+    // Precisión de MES: el seguimiento empieza en un mes, no en un día.
+    // Filtrar por día exacto descartaba silenciosamente el sueldo del día 1
+    // cuando el inicio de seguimiento era a mitad de mes (p. ej. inicio 2026-12-02
+    // y sueldo fechado 2026-12-01 por el botón "Registrar sueldo").
     if (m >= currentMonth || m < startMonth) continue;
-    if (tx.occurred_on < startDate) continue;
     if (MONTH_INCOME_TYPES.has(tx.type)) carry += tx.amount;
     else if (MONTH_EXPENSE_TYPES.has(tx.type)) carry -= tx.amount;
     else if (MONTH_SAVINGS_TYPES.has(tx.type)) carry -= tx.amount;
@@ -151,7 +157,16 @@ export function computeMonthlyMetrics(input: MonthlyMetricsInput): MonthlyMetric
   }
 
   const carryoverPreviousMonths = computeCarryoverPreviousMonths(transactions, profile, month);
-  const availableBudget = monthIncome + carryoverPreviousMonths - monthExpenses - monthSavings;
+
+  // El dinero que ya tenés al empezar a usar la app también es disponible:
+  // suma de saldos iniciales de billeteras gastables (la Alcancía es apartado, no gasto).
+  let initialBalancePool = 0;
+  for (const a of input.accounts ?? []) {
+    if (a.is_archived || a.kind === 'savings') continue;
+    initialBalancePool += a.initial_balance;
+  }
+
+  const availableBudget = monthIncome + carryoverPreviousMonths + initialBalancePool - monthExpenses - monthSavings;
 
   let pendingRecurringTotal = 0;
   for (const rec of recurringExpenses) {
@@ -169,7 +184,7 @@ export function computeMonthlyMetrics(input: MonthlyMetricsInput): MonthlyMetric
   const dailyAllowance = Math.max(0, Math.floor(availableAfterPendingRecurring / remainingDays));
 
   // ritmo de gasto: gasto del mes vs presupuesto TOTAL (antes de gastos) y tiempo transcurrido
-  const totalBudget = monthIncome + carryoverPreviousMonths - monthSavings;
+  const totalBudget = monthIncome + carryoverPreviousMonths + initialBalancePool - monthSavings;
   const spentRatio = totalBudget > 0 ? monthExpenses / totalBudget : monthExpenses > 0 ? Infinity : 0;
   const elapsedRatio = dm > 0 ? elapsedDays / dm : 0;
   let pacingStatus: PacingStatus;
@@ -193,7 +208,7 @@ export function computeMonthlyMetrics(input: MonthlyMetricsInput): MonthlyMetric
   }
 
   return {
-    month, monthIncome, monthExpenses, monthSavings, carryoverPreviousMonths, availableBudget,
+    month, monthIncome, monthExpenses, monthSavings, carryoverPreviousMonths, initialBalancePool, availableBudget,
     pendingRecurringTotal, availableAfterPendingRecurring, remainingDays, dailyAllowance, pacingStatus,
     antExpensesTotal, antExpensesCount, pendingReceivablesTotal,
   };

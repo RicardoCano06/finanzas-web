@@ -93,6 +93,17 @@ describe('carryover entre meses', () => {
     ];
     expect(computeCarryoverPreviousMonths(txs, profile, '2026-02')).toBe(200000);
   });
+  it('sueldo del día 1 del mes de inicio cuenta aunque el seguimiento empiece a mitad de mes', () => {
+    // Caso real: inicio de seguimiento 2026-12-02; el botón "Registrar sueldo"
+    // fecha la transacción el 2026-12-01. El sobrante de enero debe incluirlo.
+    const midMonthStart: Profile = { ...profile, tracking_start_month: '2026-12-02' };
+    const txs = [
+      tx({ type: 'income', amount: 2000000, occurred_on: '2026-12-01', account_id: BANK, is_monthly_salary: true }),
+      tx({ type: 'expense', amount: 100000, occurred_on: '2026-12-20', account_id: BANK }),
+      tx({ type: 'income', amount: 999999, occurred_on: '2026-11-30', account_id: BANK }), // mes previo al inicio
+    ];
+    expect(computeCarryoverPreviousMonths(txs, midMonthStart, '2027-01')).toBe(1900000);
+  });
 });
 
 describe('computeMonthlyMetrics', () => {
@@ -131,6 +142,19 @@ describe('computeMonthlyMetrics', () => {
     expect(m.pendingRecurringTotal).toBe(0);
   });
 
+  it('el saldo de diciembre fluye a enero: hero de enero = neto de diciembre + movimientos de enero', () => {
+    // Reproducción del reporte: inicio 2026-12-02, sueldo 2M fechado 2026-12-01,
+    // "Apartar ahorro" de 800k el 2027-01-01. Antes daba -800.000; ahora 1.200.000.
+    const midMonthStart: Profile = { ...profile, tracking_start_month: '2026-12-02' };
+    const txs = [
+      tx({ type: 'income', amount: 2000000, occurred_on: '2026-12-01', account_id: BANK, is_monthly_salary: true }),
+      tx({ type: 'savings_contribution', amount: 800000, occurred_on: '2027-01-01', account_id: BANK, destination_account_id: SAVINGS }),
+    ];
+    const jan = computeMonthlyMetrics({ month: '2027-01', profile: midMonthStart, transactions: txs, recurringExpenses: [], receivables: [], today: '2027-01-01' });
+    expect(jan.carryoverPreviousMonths).toBe(2000000);
+    expect(jan.availableBudget).toBe(1200000);
+  });
+
   it('pacing on_track / caution / over', () => {
     const baseTx = [tx({ type: 'income', amount: 100000, occurred_on: '2026-12-01', account_id: BANK })];
     // sin gastos -> on_track
@@ -154,6 +178,35 @@ describe('computeMonthlyMetrics', () => {
     const m = computeMonthlyMetrics({ month, profile, transactions: txs, recurringExpenses: [], receivables: [], today: '2026-12-15' });
     expect(m.antExpensesCount).toBe(2);
     expect(m.antExpensesTotal).toBe(98999);
+  });
+});
+
+describe('saldo inicial en el presupuesto disponible', () => {
+  const month = '2027-01';
+  const jan = { today: '2027-01-01' };
+  it('los saldos iniciales de billeteras gastables entran al disponible (la Alcancía no)', () => {
+    const accs = [acc(BANK, 'Banco / QR', 'bank_qr', 1_500_000), acc(CASH, 'Efectivo', 'cash', 500_000), acc(SAVINGS, 'Alcancía', 'savings', 300_000)];
+    const m = computeMonthlyMetrics({ month, profile, transactions: [], recurringExpenses: [], receivables: [], accounts: accs, ...jan });
+    expect(m.initialBalancePool).toBe(2_000_000);
+    expect(m.availableBudget).toBe(2_000_000);
+  });
+  it('billeteras archivadas no alimentan el disponible', () => {
+    const archivedCash = { ...acc(CASH, 'Efectivo', 'cash', 500_000), is_archived: true };
+    const accs = [acc(BANK, 'Banco / QR', 'bank_qr', 1_500_000), archivedCash];
+    const m = computeMonthlyMetrics({ month, profile, transactions: [], recurringExpenses: [], receivables: [], accounts: accs, ...jan });
+    expect(m.initialBalancePool).toBe(1_500_000);
+  });
+  it('el disponible de enero = saldo inicial + neto de diciembre + movimientos de enero', () => {
+    const accs = [acc(BANK, 'Banco / QR', 'bank_qr', 1_000_000), acc(CASH, 'Efectivo', 'cash', 0), acc(SAVINGS, 'Alcancía', 'savings', 0)];
+    const midMonthStart: Profile = { ...profile, tracking_start_month: '2026-12-02' };
+    const txs = [
+      tx({ type: 'income', amount: 2_000_000, occurred_on: '2026-12-29', account_id: BANK, is_monthly_salary: true }),
+      tx({ type: 'savings_contribution', amount: 800_000, occurred_on: '2027-01-01', account_id: BANK, destination_account_id: SAVINGS }),
+    ];
+    const m = computeMonthlyMetrics({ month, profile: midMonthStart, transactions: txs, recurringExpenses: [], receivables: [], accounts: accs, ...jan });
+    expect(m.carryoverPreviousMonths).toBe(2_000_000);
+    expect(m.initialBalancePool).toBe(1_000_000);
+    expect(m.availableBudget).toBe(2_000_000 + 1_000_000 - 800_000); // 2.200.000
   });
 });
 

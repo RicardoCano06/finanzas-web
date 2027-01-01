@@ -61,10 +61,10 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
 
   const metrics = useMemo(() => computeMonthlyMetrics({
     month, profile: snapshot.profile, transactions: snapshot.transactions,
-    recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, today,
-  }), [month, snapshot, today]);
+    recurringExpenses: snapshot.recurring_expenses, receivables: snapshot.receivables, accounts, today,
+  }), [month, snapshot, accounts, today]);
 
-  const budgetPool = metrics.monthIncome + metrics.carryoverPreviousMonths - metrics.monthSavings;
+  const budgetPool = metrics.monthIncome + metrics.carryoverPreviousMonths + metrics.initialBalancePool - metrics.monthSavings;
   const series = useMemo(() => computeDailyCumulativeSeries({
     month, transactions: snapshot.transactions, availableBudgetPool: Math.max(0, budgetPool), todayIso: today,
   }), [month, snapshot.transactions, budgetPool, today]);
@@ -102,6 +102,7 @@ export function DashboardView({ month, privacy, onOpenTransaction, onOpenAnalyti
   const breakdown: Array<{ label: string; value: number; swatch: string; signed?: boolean }> = [
     { label: 'Ingresos', value: metrics.monthIncome, swatch: 'var(--semantic-positive)' },
     { label: 'Sobrante anterior', value: metrics.carryoverPreviousMonths, swatch: 'var(--chart-5)', signed: true },
+    ...(metrics.initialBalancePool !== 0 ? [{ label: 'Saldo inicial', value: metrics.initialBalancePool, swatch: 'var(--chart-4)' }] : []),
     { label: 'Gastos', value: metrics.monthExpenses, swatch: 'var(--semantic-negative)' },
     { label: 'Ahorro', value: metrics.monthSavings, swatch: 'var(--chart-3)' },
   ];
