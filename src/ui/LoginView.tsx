@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { CheckCircle2, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { CheckCircle2, KeyRound, LogIn, UserPlus } from 'lucide-react';
 import { Button } from './components/Button.tsx';
 import { LogoImage } from './components/LogoImage.tsx';
 import { TextField } from './components/Inputs.tsx';
@@ -298,7 +298,6 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
           </button>
           {isTurnstileEnabled ? <TurnstileWidget onTokenChange={onCaptchaToken} resetTrigger={captchaReset} /> : null}
           <Button type="submit" variant="primary" size="lg" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'}</Button>
-          <p className="text-center text-xs text-[var(--ink-muted)]">No hay registro público: para crear una cuenta necesitás una invitación de un administrador.</p>
         </form>
       ) : (
         <form id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" onSubmit={onSignUp} noValidate className="flex flex-col gap-4">
@@ -323,10 +322,6 @@ export function LoginView({ auth, recoveryLinkError = null, onDismissRecoveryErr
         </form>
       )}
       </div>
-
-      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--ink-muted)]">
-        <ShieldCheck size={14} aria-hidden="true" /> Nunca ponemos datos personales en la URL.
-      </p>
     </main>
   );
 }
